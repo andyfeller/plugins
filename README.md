@@ -38,7 +38,8 @@ plugins/<plugin>/skills/<skill>/SKILL.md
      "description": "<what the plugin does>",
      "version": "0.1.0",
      "author": { "name": "Andy Feller" },
-     "repository": "https://github.com/andyfeller/plugins"
+     "repository": "https://github.com/andyfeller/plugins",
+     "license": "MIT"
    }
    ```
 
@@ -65,6 +66,10 @@ plugins/<plugin>/skills/<skill>/SKILL.md
 5. Bump the version in both `plugin.json` and `marketplace.json` whenever you change a plugin.
 
 Before publishing a skill, remove local paths, session IDs, private repository names, and other personal or internal details.
+
+## License
+
+This repository is licensed under the [MIT License](LICENSE).
 
 ## References
 
