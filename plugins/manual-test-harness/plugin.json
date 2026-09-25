@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "manual-test-harness",
+  "description": "Create safe, isolated manual testing harnesses for pull requests.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Andy Feller"
+  },
+  "repository": "https://github.com/andyfeller/plugins",
+  "license": "MIT",
+  "keywords": ["testing", "pull-requests", "harness", "qa"]
+}

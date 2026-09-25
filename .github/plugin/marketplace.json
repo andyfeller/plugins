@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Andy Feller's GitHub Copilot CLI plugins",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
@@ -14,6 +14,12 @@
       "description": "Create evidence-backed infographics for GitHub discussions, pull requests, and issues.",
       "version": "0.1.0",
       "source": "./plugins/infographic"
+    },
+    {
+      "name": "manual-test-harness",
+      "description": "Create safe, isolated manual testing harnesses for pull requests.",
+      "version": "0.1.0",
+      "source": "./plugins/manual-test-harness"
     }
   ]
 }

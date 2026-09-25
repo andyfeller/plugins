@@ -7,6 +7,7 @@ This repository is a GitHub Copilot CLI plugin marketplace for plugins I share.
 | Plugin | Description |
 | --- | --- |
 | [`infographic`](plugins/infographic) | Create evidence-backed infographics for GitHub discussions, pull requests, and issues. |
+| [`manual-test-harness`](plugins/manual-test-harness) | Create safe, isolated manual testing harnesses for pull requests. |
 
 ## Install
 
