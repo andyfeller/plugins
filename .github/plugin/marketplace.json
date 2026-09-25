@@ -1,0 +1,12 @@
+{
+  "name": "andyfeller",
+  "owner": {
+    "name": "Andy Feller",
+    "email": "andyfeller@github.com"
+  },
+  "metadata": {
+    "description": "Andy Feller's GitHub Copilot CLI plugins",
+    "version": "0.1.0"
+  },
+  "plugins": []
+}
