@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "infographic",
+  "description": "Create evidence-backed infographics for GitHub discussions, pull requests, and issues.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Andy Feller"
+  },
+  "repository": "https://github.com/andyfeller/plugins",
+  "license": "MIT",
+  "keywords": ["infographic", "diagram", "svg", "html"]
+}

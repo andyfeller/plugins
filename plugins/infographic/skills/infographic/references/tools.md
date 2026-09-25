@@ -1,0 +1,101 @@
+# Local tools and rendering recipes
+
+## Inventory and evidence
+
+Snapshot checked September 25, 2026 (UTC), on the author's macOS machine. Recheck capabilities when using this skill; these are observations, not version requirements.
+
+| Tool | Observed installation | Role and evidence |
+| --- | --- | --- |
+| HTML/CSS with inline SVG | Authored directly | Main local explanation format across the September sessions; no diagram service required |
+| `rsvg-convert` | 2.60.0, `/opt/homebrew/bin/rsvg-convert` | SVG rasterization; used by the existing `review-personal` exporter |
+| Inkscape | 1.4.3, `/opt/homebrew/bin/inkscape` | Editable SVG and PNG/PDF export; SVG-to-PNG commands recorded in the September 10 architecture session |
+| ImageMagick | 7.1.1-47, `/opt/homebrew/bin/magick` | Image inspection, cropping, resizing, and composition; crops used to inspect architecture overflow |
+| Python / Pillow | Python 3.13.3, Pillow 11.3.0 | Programmatic raster drawing; the September 21 triangle session used `Image`, `ImageDraw`, and `ImageFont` |
+| Node.js | 24.13.0 | Available for generation or installed browser tooling; not itself an HTML renderer |
+| `open` | macOS system command | Opens an HTML page or image in its associated application |
+| `sips` / `qlmanage` | macOS system commands | Image metadata/conversion and Quick Look; available, not established as the primary pipeline in reviewed sessions |
+| FFmpeg | 7.1.1 | Available for animation/video; not required for static infographics and no demonstrated use in the reviewed infographic examples |
+| `gh` | 2.100.0 | Source retrieval and explicitly authorized publishing; local issue/pull-request comment help confirms `--attach` |
+| Google Chrome | `/Applications/Google Chrome.app` | Headless desktop and narrow HTML screenshots exercised while creating this skill; process-exit caveat below |
+
+`dot`, `mmdc`, `d2`, and a `playwright` executable were not on PATH. Python Playwright and CairoSVG were not importable in the checked interpreter. Node Playwright, Puppeteer, and Sharp were not resolvable from the runtime checkout. This does not establish their absence in every virtual environment or project.
+
+Do not run `npx`/`pnpm dlx` to silently download a renderer. Do not globally install tools just because an optional path is unavailable. SVG plus the installed rasterizers covers static diagrams.
+
+## Choose the smallest pipeline
+
+1. **Local discussion or walkthrough:** self-contained HTML/CSS, optionally with inline SVG; open locally.
+2. **Shareable static diagram:** editable SVG, then `rsvg-convert` or Inkscape to PNG.
+3. **Existing HTML figure:** export its SVG without changing the design. If essential layout lives in HTML/CSS, use an available browser capture pipeline; SVG rasterizers do not render full HTML.
+4. **Programmatic raster composition:** Pillow when it genuinely simplifies the drawing; retain the generator and specify fonts explicitly.
+5. **Animation or video:** use only when requested or necessary to explain time-dependent behavior.
+
+## Verified local command forms
+
+Run from the artifact directory. The input SVG must exist; choose the output width for the intended reading size, not as a substitute for layout work.
+
+```bash
+rsvg-convert --width 2400 --output diagram.png diagram.svg
+```
+
+Alternative renderer:
+
+```bash
+inkscape diagram.svg --export-type=png --export-filename=diagram.png --export-width=2400
+```
+
+Inspect dimensions, create a crop without modifying the original, and open it:
+
+```bash
+magick identify diagram.png
+magick diagram.png -crop 1000x700+0+0 +repage detail.png
+open diagram.png
+```
+
+Adapt crop coordinates to the region being checked. Use an image-viewing tool to inspect the pixels when available.
+
+For a PDF requested by the user:
+
+```bash
+rsvg-convert --format pdf --output diagram.pdf diagram.svg
+```
+
+These flags were checked against installed help. A successful renderer exit is only a format check; fonts, wrapping, and layout still require visual inspection.
+
+## Reuse the existing review exporter carefully
+
+The local helper is:
+
+```text
+~/.copilot/skills/review-personal/scripts/export-figures.py
+```
+
+Read it before using it. When present and compatible with the input:
+
+```bash
+python3 "$HOME/.copilot/skills/review-personal/scripts/export-figures.py" brief.html figures/
+```
+
+The inspected version extracts inline SVG, adds a namespace and dark background, supplies its `.st`/`.sl`/`.sd` text styles, rewrites HTML entities, and renders 2x PNGs through `rsvg-convert`. It requires `viewBox` and `aria-label`; use unique, safe `data-figure` values to avoid collisions.
+
+It is a **template-specific exporter**, not a general browser screenshot tool. It does not copy arbitrary page CSS or export surrounding HTML headings, tables, and captions. Its hard-coded text styles can alter another template. Use explicit self-contained SVG styles, or a browser capture when HTML presentation is essential. Inspect the result against the page.
+
+Do not copy or modify the review helper merely to make this skill self-contained. If it is missing or incompatible, write standalone SVG as the source and use the verified renderer commands instead.
+
+## Browser capture, when available
+
+First identify an existing browser automation tool and its browser executable. Verify its local help or API rather than assuming a globally installed Playwright package. Use an isolated temporary browser profile, local assets, and no authenticated browsing context.
+
+Capture at a known viewport and device scale after fonts and layout settle. Prefer one figure or section per image over a very tall page. Inspect desktop and narrow layouts, then the exact exported PNG. Do not send private HTML to an online screenshot service.
+
+If no working capture tool is available, use exportable SVG or report that full-page capture remains unavailable. Do not label a Quick Look thumbnail or an uninspected screenshot as equivalent validation.
+
+### Observed Chrome capture caveats
+
+The installed Chrome executable produced inspectable screenshots of this skill's template at 1200x1600 and 600x2000 using `--headless`, `--window-size`, `--screenshot`, and a `file://` URL. This did not require Playwright or Puppeteer.
+
+However, Chrome remained running after writing the screenshot: initial calls timed out after 60 and 45 seconds. The bounded capture then waited for a decodable PNG and explicitly terminated only its own browser process before removing its isolated profile. Do not wait indefinitely or kill unrelated browsers.
+
+A 420-pixel CLI capture cropped a wider rendered layout rather than establishing a true 420-pixel viewport. The 600-pixel capture avoided that mismatch. For exact smaller viewport checks, use browser device-metrics emulation and verify the effective viewport; that path was not exercised here.
+
+These observations are specific to this installed browser. They are not guarantees about other versions. Retain a timeout, surface failures, and verify the actual image dimensions and content.

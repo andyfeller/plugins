@@ -1,8 +1,16 @@
 # Plugins
 
-This repository is a GitHub Copilot CLI plugin marketplace for plugins I share publicly.
+This repository is a GitHub Copilot CLI plugin marketplace for plugins I share.
+
+## Plugins
+
+| Plugin | Description |
+| --- | --- |
+| [`infographic`](plugins/infographic) | Create evidence-backed infographics for GitHub discussions, pull requests, and issues. |
 
 ## Install
+
+This repository is private. You need read access to it, and Git must be able to sign in to GitHub without a prompt, for example after running `gh auth setup-git`.
 
 Add the marketplace, browse its plugins, and install the ones you want:
 

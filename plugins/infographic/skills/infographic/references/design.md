@@ -1,0 +1,65 @@
+# Design and inspection
+
+These are working defaults derived from the session evidence, not a universal visual style. The goal is to reduce the concepts the reader must hold in memory.
+
+## Match layout to relationships
+
+| Relationship | Layout | What must be visible |
+| --- | --- | --- |
+| Ordered transformation | Pipeline | Inputs, transformation, outputs, and consequence |
+| Three systems interacting | Triangle | One system per vertex; numbered exchanges on distinct edges; shared computation in the center only if accurate |
+| Shared versus session-owned state | Nested or stacked scope bands | Lifetime, owner, and the boundary each operation crosses |
+| Architecture across delivery tracks | Layered grid | Existing and proposed components, with a separate dependency map |
+| Current versus proposed behavior | Matched side-by-side panels | Same entities and scale so the change, not the decoration, stands out |
+| Ordering or early exit | Timeline or paired sequence | Committed steps, failure point, skipped work, and any race window |
+| Caller-dependent behavior | Caller matrix plus gate | Which caller supplies the condition and which path differs |
+| Contract mismatch | Source/transform/contract panels | Exact differences and their consequence |
+| User journey | Numbered steps with terminal mockups | User input, visible response, branching conditions, and terminal states |
+| Tradeoffs or unresolved disagreement | Table | Options, concrete examples, benefits, costs, and uncertainty |
+
+A diagram is not required for every point. Use prose or a table when there is no mechanism to draw. Conversely, one useful diagram is enough to justify an infographic; do not import a minimum-finding count from a review-specific workflow.
+
+## Make the explanation readable
+
+- Start with the answer and the resulting user behavior. Explain unfamiliar technical terms when first used.
+- Prefer a concise overview with optional deeper sections to one oversized poster.
+- Reserve separate space for connectors and labels before sizing nodes. Route lines through gutters, never through unrelated text or boxes.
+- Use consistent padding and generous separation. Wrap labels deliberately rather than squeezing them.
+- Keep layout stable across current/proposed or before/after comparisons. Use the same names and colors for the same entities.
+- Clearly label existing, new, proposed, and out-of-scope elements. Color alone cannot establish those distinctions.
+- A dark background has worked well locally, but exported images need their own explicit background. Do not rely on the destination page's theme.
+- Use system fonts and local assets. Default HTML body text should be comfortably readable; do not compensate for a dense diagram with very small labels.
+- Include exact commands and realistic terminal states in user journeys. Mark interactive prototypes and future examples as such.
+- For discussion artifacts, distinguish decisions already made from recommendations and open questions. Do not invent consensus.
+
+## SVG that survives export
+
+Each independently exportable figure should have:
+
+```html
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 960 260"
+     role="img"
+     aria-label="A sentence explaining the relationship, not just naming the picture."
+     data-figure="01-short-topic">
+  <!-- Include an explicit background and self-contained styles here. -->
+</svg>
+```
+
+Use unique `data-figure` filenames and unique marker IDs across the entire HTML document. Keep slugs simple: lowercase letters, digits, and hyphens. Do not derive filesystem paths from arbitrary source text.
+
+SVG text does not wrap like HTML text. Use separate lines or `<tspan>` elements and check the rendered extents. Do not assume a character count guarantees a fit.
+
+An extracted SVG must retain its namespace, viewBox, background, fonts, fills, marker definitions, and any necessary styles. Avoid page-level CSS variables in exportable figures unless the exporter explicitly resolves them. Avoid `foreignObject` when using a non-browser renderer.
+
+HTML named entities such as `&nbsp;` are not generally defined in XML. Prefer plain text, XML-safe escapes, or numeric character references. Parse standalone SVG before rendering, but still inspect the pixels.
+
+Write alt text that explains the mechanism and outcome. Carry it into the Markdown image reference.
+
+## Inspection is an iteration, not a checkbox
+
+First view the whole image at its intended reading size. Then inspect crops of dense regions. Large pixel dimensions improve sharpness, not information density.
+
+When a user reports clipping, crossing lines, or an unclear relationship, revisit the layout. In the source sessions, replacing a mixed architecture/dependency poster with separate diagrams and replacing a three-column flow with a triangle were more effective than small coordinate adjustments.
+
+For HTML, check desktop and narrow widths and any interactive controls. If browser automation is unavailable, open the page for human inspection and report the unverified parts. For GitHub exports, separately inspect the exported PNG; a correct local HTML page does not prove an extracted figure is correct.
