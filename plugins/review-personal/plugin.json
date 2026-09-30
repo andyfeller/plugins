@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "review-personal",
+  "description": "Run an independent three-model review and consolidate evidence-backed findings.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Andy Feller"
+  },
+  "repository": "https://github.com/andyfeller/plugins",
+  "license": "MIT",
+  "keywords": ["code-review", "pull-requests", "multi-model", "quality"]
+}

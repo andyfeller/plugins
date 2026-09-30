@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!--
+  Visual findings brief — template for the review-personal skill.
+
+  HOW TO USE THIS FILE
+  1. Copy it to the run directory, then replace every {{PLACEHOLDER}}.
+  2. Keep the <style> block byte-identical. It is the stable design system;
+     do not restyle per review.
+  3. Duplicate the card block once per finding. Delete the unused examples.
+  4. Diagram archetypes and SVG snippets live in
+     ../references/infographic-guide.md — copy-adapt them, do not invent
+     layouts from scratch.
+  5. Self-contained by rule: no external CSS, fonts, scripts, or images.
+     It must render correctly with no network access.
+
+  SEVERITY CLASS -> border colour
+    .high  red     authoritative policy / committed state affected
+    .med   orange  contract break or real defect on a reachable path
+    .low   yellow  narrow race, documentation gap, weak test signal
+    .ok    green   previously reported, resolved in this revision
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{REPO}} #{{PR_NUMBER}} — Review Findings</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#30363d;
+    --tx:#e6edf3; --dim:#9198a1; --faint:#6e7681;
+    --red:#f85149; --org:#db6d28; --yel:#d29922; --grn:#3fb950; --blu:#58a6ff; --pur:#bc8cff; --cyan:#39c5cf;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+  h2{font-size:20px;margin:0;letter-spacing:-.01em}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  p{margin:10px 0}
+  code{font-family:var(--mono);font-size:.88em;background:#21262d;padding:2px 6px;border-radius:4px;color:var(--cyan)}
+  a{color:var(--blu)}
+
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  .sub{color:var(--dim);font-size:14px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:4px 12px;font-size:12px;color:var(--dim);font-family:var(--mono)}
+  .chip b{color:var(--tx);font-weight:600}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-left-width:4px;
+    border-radius:10px;padding:22px;margin:20px 0}
+  .card.high{border-left-color:var(--red)}
+  .card.med{border-left-color:var(--org)}
+  .card.low{border-left-color:var(--yel)}
+  .card.ok{border-left-color:var(--grn)}
+
+  .chead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .num{font-family:var(--mono);font-size:22px;color:var(--faint);font-weight:700;line-height:1.2}
+  .ctitle{flex:1;min-width:260px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .b{font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;
+    text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+  .b.high{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.35)}
+  .b.med{background:rgba(219,109,40,.15);color:var(--org);border:1px solid rgba(219,109,40,.35)}
+  .b.low{background:rgba(210,153,34,.15);color:var(--yel);border:1px solid rgba(210,153,34,.35)}
+  .b.ok{background:rgba(63,185,80,.15);color:var(--grn);border:1px solid rgba(63,185,80,.35)}
+  .b.m{background:rgba(88,166,255,.12);color:var(--blu);border:1px solid rgba(88,166,255,.3)}
+  .b.v{background:rgba(188,140,255,.12);color:var(--pur);border:1px solid rgba(188,140,255,.3)}
+
+  .loc{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:6px;word-break:break-all}
+
+  .fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;
+    padding:18px;margin:18px 0;overflow-x:auto}
+  .figcap{font-size:12px;color:var(--faint);margin-top:10px;font-style:italic;text-align:center}
+  svg{display:block;margin:0 auto;max-width:100%;height:auto}
+  .sl{font-family:var(--mono);font-size:11px;fill:var(--tx)}
+  .sd{font-family:var(--mono);font-size:10px;fill:var(--dim)}
+  .st{font-family:var(--mono);font-size:12px;font-weight:700}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th{text-align:left;padding:9px 10px;background:var(--panel2);color:var(--dim);
+    font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.k{font-family:var(--mono);font-size:12px;color:var(--cyan);white-space:nowrap}
+  .yes{color:var(--grn);font-weight:700}
+  .no{color:var(--red);font-weight:700}
+  .na{color:var(--faint)}
+
+  .box{border-radius:6px;padding:12px 14px;margin:12px 0;font-size:14px}
+  .box.fix{background:rgba(63,185,80,.07);border:1px solid rgba(63,185,80,.25)}
+  .box.warn{background:rgba(210,153,34,.07);border:1px solid rgba(210,153,34,.25)}
+  .box.note{background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.25)}
+  .box strong{display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .box.fix strong{color:var(--grn)} .box.warn strong{color:var(--yel)} .box.note strong{color:var(--blu)}
+
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin:16px 0}
+  .lg{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .lg b{display:block;font-size:12px;margin-bottom:3px}
+  .lg span{font-size:12px;color:var(--dim)}
+
+  ol.act{counter-reset:a;list-style:none;padding:0}
+  ol.act li{counter-increment:a;position:relative;padding:12px 12px 12px 52px;
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;font-size:14px}
+  ol.act li::before{content:counter(a);position:absolute;left:14px;top:12px;
+    width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+    font-size:12px;font-weight:700;color:var(--dim)}
+  .cls{float:right;font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:10px}
+  .cls.now{background:rgba(248,81,73,.15);color:var(--red)}
+  .cls.fu{background:rgba(88,166,255,.12);color:var(--blu)}
+  .cls.id{background:rgba(188,140,255,.12);color:var(--pur)}
+
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--faint)}
+  @media print{body{background:#fff;color:#000}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>{{SHORT_TITLE}}</h1>
+  <div class="sub">Pull request #{{PR_NUMBER}} &middot; <code>{{REPO}}</code> &middot; three-model review</div>
+  <div class="meta">
+    <span class="chip">head <b>{{HEAD_SHORT}}</b></span>
+    <span class="chip">{{FILES_CHANGED}} files</span>
+    <span class="chip">+{{INSERTIONS}} / −{{DELETIONS}}</span>
+    <span class="chip">diff sha <b>{{DIFF_SHA_SHORT}}</b></span>
+    <span class="chip">reviewers <b>{{MODEL_LIST}}</b></span>
+  </div>
+</header>
+
+<!-- Keep this block verbatim. It sets the reader's expectation about evidence quality. -->
+<div class="box note">
+  <strong>How to read this</strong>
+  Every finding below is <em>code-path inference</em> unless marked <span class="b v">verified</span>.
+  Model agreement is corroboration, not proof — three models can repeat the same mistake.
+  {{VERIFIED_SENTENCE}}
+</div>
+
+<div class="legend">
+  <div class="lg"><b style="color:var(--red)">High</b><span>Authoritative policy or committed state is affected.</span></div>
+  <div class="lg"><b style="color:var(--org)">Medium</b><span>Contract breaks or a real defect on a reachable path.</span></div>
+  <div class="lg"><b style="color:var(--yel)">Low</b><span>Narrow race, doc gap, or weak test signal.</span></div>
+  <div class="lg"><b style="color:var(--grn)">Fixed</b><span>Reported previously, resolved in this revision.</span></div>
+</div>
+
+
+<!-- ════════ FINDING CARD — duplicate once per finding ════════ -->
+<div class="card {{SEVERITY_CLASS}}">
+  <div class="chead">
+    <div class="num">{{NN}}</div>
+    <div class="ctitle">
+      <h2>{{PLAIN_LANGUAGE_HEADLINE}}</h2>
+      <div class="badges">
+        <span class="b {{SEVERITY_CLASS}}">{{SEVERITY_LABEL}}</span>
+        <!-- one .b.m per model that flagged it -->
+        <span class="b m">{{MODEL}}</span>
+        <!-- add only when independently checked against source: -->
+        <!-- <span class="b v">verified</span> -->
+        <span class="b">{{CONSENSUS_NOTE}}</span>
+      </div>
+      <div class="loc">{{FILE_LINE_REFS}}</div>
+    </div>
+  </div>
+
+  <p>{{ONE_PARAGRAPH_MECHANISM}}</p>
+
+  <div class="fig">
+    <!-- Copy-adapt an archetype from references/infographic-guide.md.
+         Required on every diagram, because scripts/export-figures.py turns it
+         into a standalone file for `gh pr comment --attach`:
+           viewBox="0 0 W H"              sizes the exported file
+           role="img"
+           aria-label="<sentence>"        becomes the pull-request alt text
+           data-figure="NN-short-slug"    becomes the exported filename
+         Example open tag:
+         <svg viewBox="0 0 900 260" role="img" data-figure="01-contract-drift"
+              aria-label="Five fields leave the source but only three are declared."> -->
+    {{SVG_DIAGRAM}}
+    <div class="figcap">{{ONE_LINE_CAPTION}}</div>
+  </div>
+
+  <h3>Related settings</h3>
+  <table>
+    <tr><th>Setting key</th><th>{{COL2}}</th><th>{{COL3}}</th><th>{{COL4}}</th></tr>
+    <tr><td class="k">{{SETTING_KEY}}</td><td class="yes">yes</td><td class="no">NO</td><td class="na">n/a</td></tr>
+  </table>
+
+  <div class="box warn">
+    <strong>{{WHY_IT_SURVIVED}}</strong>
+    {{EXPLANATION}}
+  </div>
+
+  <div class="box fix">
+    <strong>Fix</strong>
+    {{SUGGESTED_FIX}}
+  </div>
+</div>
+<!-- ════════ end finding card ════════ -->
+
+
+<!-- Include only when a previous round's findings were resolved. -->
+<div class="card ok">
+  <div class="chead">
+    <div class="num">✓</div>
+    <div class="ctitle">
+      <h2>Resolved since the previous round</h2>
+      <div class="badges"><span class="b ok">Fixed</span></div>
+    </div>
+  </div>
+  <table>
+    <tr><th>Previous finding</th><th>How it was fixed</th></tr>
+    <tr><td>{{OLD_FINDING}}</td><td>{{RESOLUTION}}</td></tr>
+  </table>
+  <!-- If an earlier status report to the user was wrong, correct it here explicitly. -->
+</div>
+
+
+<h3>Prioritized actions</h3>
+<ol class="act">
+  <li><span class="cls now">fix now</span>{{ACTION}}</li>
+  <li><span class="cls id">intent</span>{{ACTION}}</li>
+  <li><span class="cls fu">follow-up</span>{{ACTION}}</li>
+</ol>
+
+<footer>
+  Generated from the three-model review of PR #{{PR_NUMBER}} at head <code>{{HEAD_SHORT}}</code>,
+  diff <code>{{DIFF_SHA_SHORT}}</code>. Reviewers: {{MODEL_LIST}}{{SUBSTITUTION_NOTE}}.
+  All findings are code-path inference except those marked <span class="b v">verified</span>.
+  {{TEST_EXECUTION_NOTE}} This is review input, not a merge recommendation.
+</footer>
+
+</div>
+</body>
+</html>
