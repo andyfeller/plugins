@@ -33,10 +33,19 @@ order:
 
 1. **Explicit override:** If I explicitly request `uncommitted`/`working tree` or
    `branch`/`PR-style` in the skill invocation, use that scope.
-2. **Local work in progress:** If the working tree is dirty (`git status --porcelain`
+2. **Pull request checkout:** If the current branch name starts with `pr-` (for
+   example `pr-123` or `pr-123-short-title`, as created by tools that check out a
+   pull request into its own branch or worktree), check the working tree before
+   selecting the command:
+    - clean → use a **branch diff vs base** (`git diff <base>...HEAD`)
+    - dirty → use a **branch + working tree diff from the merge base**
+      (`git diff "$(git merge-base <base> HEAD)"`, plus untracked files) so the
+      review includes both committed PR changes and the newest local edits without
+      treating newer upstream commits as part of the branch
+3. **Local work in progress:** If the working tree is dirty (`git status --porcelain`
    has output), use **uncommitted changes** — working tree + staged
    (`git diff HEAD`, plus untracked files).
-3. **Fallback:** Use a **branch diff vs base**. This keeps a clean branch
+4. **Fallback:** Use a **branch diff vs base**. This keeps a clean, non-`pr-*` branch
    reviewable without requiring a prompt.
 
 Resolve an associated PR **regardless of the selected review scope**, before
@@ -45,11 +54,19 @@ description explains the intended change. Fetch and retain
 `number,url,title,body,baseRefName,headRefName`:
 
 1. Try `gh pr view --json number,url,title,body,baseRefName,headRefName`.
-2. If that does not find a PR, get the current branch with
-   `git branch --show-current`, then use `gh pr list --head <branch>` to look for
-   a single open pull request for that branch. Fetch its details with
+2. If that does not find a PR, derive the number locally before searching GitHub:
+    - inspect the upstream with
+      `git rev-parse --abbrev-ref --symbolic-full-name @{upstream}`; if it matches
+      `origin/pr/<number>`, use that number;
+    - otherwise, if the current branch name matches `pr-<number>` or
+      `pr-<number>-<slug>`, use that number.
+
+   Then run
    `gh pr view <number> --json number,url,title,body,baseRefName,headRefName`.
-3. If neither lookup finds a PR, explicitly record `No associated PR found`.
+3. Only if no number can be derived locally, get the current branch with
+   `git branch --show-current` and use `gh pr list --head <branch>` to look for a
+   single open pull request for that branch, then fetch it with `gh pr view`.
+4. If no lookup finds a PR, explicitly record `No associated PR found`.
 
 Retain the full title. Limit the PR body passed to reviewers to 12,000 characters;
 if it is longer, append `[PR description truncated after 12,000 characters]`.
