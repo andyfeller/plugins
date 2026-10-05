@@ -27,10 +27,21 @@ A diagram is not required for every point. Use prose or a table when there is no
 - Use consistent padding and generous separation. Wrap labels deliberately rather than squeezing them.
 - Keep layout stable across current/proposed or before/after comparisons. Use the same names and colors for the same entities.
 - Clearly label existing, new, proposed, and out-of-scope elements. Color alone cannot establish those distinctions.
-- A dark background has worked well locally, but exported images need their own explicit background. Do not rely on the destination page's theme.
 - Use system fonts and local assets. Default HTML body text should be comfortably readable; do not compensate for a dense diagram with very small labels.
 - Include exact commands and realistic terminal states in user journeys. Mark interactive prototypes and future examples as such.
 - For discussion artifacts, distinguish decisions already made from recommendations and open questions. Do not invent consensus.
+
+## Light and dark themes
+
+The user has repeatedly opened pages whose dark boxes and code pills held text that was invisible on a light page. The cause was a dark-only stylesheet plus SVG shapes with hard-coded dark fills: once the page was shown light, the labels no longer matched what sat behind them. These rules prevent that:
+
+- Declare every color once, as a `light-dark(LIGHT, DARK)` token in the first `:root` block, with `color-scheme: light dark`. Add `:root[data-theme="light"]` and `:root[data-theme="dark"]` rules that pin `color-scheme`. Start from [brief.html](../templates/brief.html) rather than writing a palette.
+- Never write `fill`, `stroke`, `color`, or `stop-color` values in SVG markup or inline `style`. Give shapes and labels classes, and define those classes between the `/* figure-styles:start */` and `/* figure-styles:end */` markers using tokens only. The exporter copies that block into standalone figures.
+- Pair every text color with the surface it sits on, and set both together. A chip, pill, badge, or `code` span sets its own background *and* text color from tokens. Never give text a theme token while its background is a fixed value, or the reverse.
+- List each text/surface pair in a `/* contrast: TEXT... on SURFACE...; */` comment. `scripts/theme.py check` enforces at least 4.5:1 for every listed pair in both themes. If you add a token or a new surface, add it to that comment.
+- Translucent tints (for example, a badge at 15% opacity) lower contrast. Check tinted backgrounds against the darkest surface they sit on, and darken the light-theme text color until it passes.
+- The page's default theme comes from the user's preference file. The theme button saves the reader's choice in the browser, and `#theme=light` or `#theme=dark` in the URL overrides both for screenshots. Printing always uses light.
+- Exported PNGs get an explicit background for one theme. Export with the preferred theme unless the user asks for another; GitHub shows the same image to light and dark readers.
 
 ## SVG that survives export
 
@@ -50,7 +61,7 @@ Use unique `data-figure` filenames and unique marker IDs across the entire HTML 
 
 SVG text does not wrap like HTML text. Use separate lines or `<tspan>` elements and check the rendered extents. Do not assume a character count guarantees a fit.
 
-An extracted SVG must retain its namespace, viewBox, background, fonts, fills, marker definitions, and any necessary styles. Avoid page-level CSS variables in exportable figures unless the exporter explicitly resolves them. Avoid `foreignObject` when using a non-browser renderer.
+An extracted SVG must retain its namespace, viewBox, background, fonts, fills, marker definitions, and any necessary styles. `scripts/theme.py export` resolves the figure-styles block for one theme; do not reference tokens from elsewhere in figure markup. Avoid `foreignObject` when using a non-browser renderer.
 
 HTML named entities such as `&nbsp;` are not generally defined in XML. Prefer plain text, XML-safe escapes, or numeric character references. Parse standalone SVG before rendering, but still inspect the pixels.
 
@@ -58,7 +69,7 @@ Write alt text that explains the mechanism and outcome. Carry it into the Markdo
 
 ## Inspection is an iteration, not a checkbox
 
-First view the whole image at its intended reading size. Then inspect crops of dense regions. Large pixel dimensions improve sharpness, not information density.
+Inspect light and dark screenshots of every page. First view the whole image at its intended reading size. Then inspect crops of dense regions. Large pixel dimensions improve sharpness, not information density.
 
 When a user reports clipping, crossing lines, or an unclear relationship, revisit the layout. In the source sessions, replacing a mixed architecture/dependency poster with separate diagrams and replacing a three-column flow with a triangle were more effective than small coordinate adjustments.
 

@@ -1,12 +1,52 @@
 <!doctype html>
-<!-- Replace every placeholder. Adapt or remove the example pipeline; do not treat it as evidence. -->
-<html lang="en">
+<!-- Replace every placeholder. Adapt or remove the example pipeline; do not treat it as evidence.
+     Set data-default-theme to the preferred theme (`scripts/theme.py preference`): light, dark, or system.
+     Colors come only from the light-dark() tokens in :root. SVG shapes and labels use the classes between
+     the figure-styles markers; never put fill, stroke, or color values in SVG markup.
+     Run `scripts/theme.py check` before delivery. -->
+<html lang="en" data-default-theme="{{DEFAULT_THEME}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{TITLE}}</title>
+  <script>
+    /* Theme order: a #theme=light|dark URL fragment, then the reader's saved choice, then the author's default, then the system setting. */
+    (() => {
+      const root = document.documentElement, key = "infographic-theme", valid = (t) => t === "light" || t === "dark";
+      const requested = new URLSearchParams(location.hash.slice(1)).get("theme");
+      let saved = null;
+      try { saved = localStorage.getItem(key); } catch {}
+      const initial = [requested, saved, root.dataset.defaultTheme].find(valid);
+      if (initial) root.dataset.theme = initial;
+      const current = () => root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      addEventListener("DOMContentLoaded", () => {
+        const button = document.getElementById("theme-toggle");
+        if (!button) return;
+        const label = () => { button.textContent = current() === "dark" ? "Use light theme" : "Use dark theme"; };
+        button.addEventListener("click", () => {
+          root.dataset.theme = current() === "dark" ? "light" : "dark";
+          try { localStorage.setItem(key, root.dataset.theme); } catch {}
+          label();
+        });
+        label();
+      });
+    })();
+  </script>
   <style>
-    :root { color-scheme: dark; --bg: #0d1117; --panel: #161b22; --line: #30363d; --text: #e6edf3; --muted: #b1bac4; --blue: #79c0ff; }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0d1117);
+      --panel: light-dark(#f6f8fa, #161b22);
+      --line: light-dark(#d0d7de, #30363d);
+      --text: light-dark(#1f2328, #e6edf3);
+      --muted: light-dark(#59636e, #b1bac4);
+      --accent: light-dark(#0969da, #79c0ff);
+      --code: light-dark(#0550ae, #a5d6ff);
+      --figure-bg: var(--bg);
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    /* contrast: text muted accent code on bg panel; */
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; }
     main { max-width: 1120px; margin: auto; padding: 32px 20px 64px; }
@@ -15,24 +55,33 @@
     h2 { font-size: 21px; line-height: 1.3; margin: 0 0 12px; }
     p { margin: 10px 0; }
     .meta, figcaption, footer { color: var(--muted); font-size: 14px; }
-    .answer { border-left: 4px solid var(--blue); padding: 12px 18px; background: var(--panel); }
+    .answer { border-left: 4px solid var(--accent); padding: 12px 18px; background: var(--panel); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; }
     section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin-bottom: 20px; min-width: 0; }
     figure { margin: 16px 0; }
-    .diagram { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #0d1117; }
+    .diagram { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--figure-bg); }
     svg { display: block; width: 100%; min-width: 720px; height: auto; }
     figcaption { margin-top: 12px; }
-    code { font: .9em ui-monospace, Menlo, monospace; color: #a5d6ff; overflow-wrap: anywhere; }
-    a { color: var(--blue); overflow-wrap: anywhere; }
-    .status { display: inline-block; border: 1px solid #6e7681; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+    code { font: .9em ui-monospace, Menlo, monospace; color: var(--code); background: var(--panel); border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere; }
+    a { color: var(--accent); overflow-wrap: anywhere; }
+    .status { display: inline-block; border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; font-size: 13px; color: var(--text); background: var(--panel); }
+    .theme-toggle { float: right; font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
     footer { border-top: 1px solid var(--line); padding-top: 20px; overflow-wrap: anywhere; }
+    /* figure-styles:start */
+    .node { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+    .node-title { fill: var(--text); font-family: system-ui, sans-serif; font-size: 19px; font-weight: 700; text-anchor: middle; }
+    .node-detail { fill: var(--muted); font-family: system-ui, sans-serif; font-size: 16px; text-anchor: middle; }
+    .edge { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .arrowhead { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+    /* figure-styles:end */
     @media (max-width: 600px) { main { padding: 20px 12px; } section { padding: 16px; } }
-    @media print { .grid { display: block; } section { break-inside: avoid; } svg { min-width: 0; } }
+    @media print { :root { color-scheme: light; } .theme-toggle { display: none; } .grid { display: block; } section { break-inside: avoid; } svg { min-width: 0; } }
   </style>
 </head>
 <body>
   <main>
     <header>
+      <button type="button" id="theme-toggle" class="theme-toggle">Use dark theme</button>
       <p class="meta">{{AUDIENCE_AND_PURPOSE}}</p>
       <h1>{{TITLE}}</h1>
       <p class="answer">{{ONE_SENTENCE_ANSWER}}</p>
@@ -61,25 +110,20 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" role="img" aria-label="{{FIGURE_ALT_TEXT}}" data-figure="01-mechanism">
             <defs>
               <marker id="mechanism-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-                <path d="M0 0 L8 5 L0 10" fill="none" stroke="#79c0ff" stroke-width="1.5"/>
+                <path class="arrowhead" d="M0 0 L8 5 L0 10"/>
               </marker>
             </defs>
-            <rect width="960" height="260" fill="#0d1117"/>
-            <g font-family="system-ui, sans-serif" font-size="19" fill="#e6edf3" text-anchor="middle">
-              <rect x="30" y="72" width="250" height="116" rx="10" fill="#161b22" stroke="#79c0ff"/>
-              <text x="155" y="115" font-weight="700">Starting condition</text>
-              <text x="155" y="150" font-size="16">Replace with verified input</text>
-              <rect x="355" y="72" width="250" height="116" rx="10" fill="#161b22" stroke="#79c0ff"/>
-              <text x="480" y="115" font-weight="700">Action or transformation</text>
-              <text x="480" y="150" font-size="16">Name what actually happens</text>
-              <rect x="680" y="72" width="250" height="116" rx="10" fill="#161b22" stroke="#79c0ff"/>
-              <text x="805" y="115" font-weight="700">Observable result</text>
-              <text x="805" y="150" font-size="16">Explain why it matters</text>
-            </g>
-            <g fill="none" stroke="#79c0ff" stroke-width="2" marker-end="url(#mechanism-arrow)">
-              <path d="M285 130 H342"/>
-              <path d="M610 130 H667"/>
-            </g>
+            <rect class="node" x="30" y="72" width="250" height="116" rx="10"/>
+            <text class="node-title" x="155" y="115">Starting condition</text>
+            <text class="node-detail" x="155" y="150">Replace with verified input</text>
+            <rect class="node" x="355" y="72" width="250" height="116" rx="10"/>
+            <text class="node-title" x="480" y="115">Action or transformation</text>
+            <text class="node-detail" x="480" y="150">Name what actually happens</text>
+            <rect class="node" x="680" y="72" width="250" height="116" rx="10"/>
+            <text class="node-title" x="805" y="115">Observable result</text>
+            <text class="node-detail" x="805" y="150">Explain why it matters</text>
+            <path class="edge" d="M285 130 H342" marker-end="url(#mechanism-arrow)"/>
+            <path class="edge" d="M610 130 H667" marker-end="url(#mechanism-arrow)"/>
           </svg>
         </div>
         <figcaption>{{FIGURE_CAPTION_AND_EVIDENCE}}</figcaption>

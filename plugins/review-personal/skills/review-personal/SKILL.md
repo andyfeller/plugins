@@ -253,6 +253,13 @@ archetypes, verification rules, and evidence honesty. The guide's rules are not
 optional polish — they are what keeps a good-looking artifact from overstating
 what the review actually established.
 
+The brief must read correctly in both light and dark themes. Set
+`data-default-theme` from `python3 <skill>/scripts/export-figures.py --preference`,
+color SVG only through the template's figure classes, and run
+`python3 <skill>/scripts/theme.py check findings.html` before opening it. Fix
+every reported problem; do not open a brief with text that is unreadable on
+the fill behind it.
+
 **Skip the brief only when** the report has fewer than three findings, the review
 was docs-only, or no finding has a mechanism worth drawing. In those cases say so
 in one line and offer to build it anyway.
@@ -312,9 +319,11 @@ carries the **same diagrams the brief does**, not a redrawn approximation.
     ```
 
    Inline SVG depends on the page for three things that do not survive
-   extraction — the SVG namespace, the dark page background, and the CSS custom
-   properties behind the text classes — and HTML named entities such as `&nbsp;`
-   are undefined in XML. The exporter re-attaches the first three, rewrites
+   extraction — the SVG namespace, the page background, and the theme tokens
+   behind the figure classes — and HTML named entities such as `&nbsp;` are
+   undefined in XML. The exporter first refuses hard-coded SVG colors and
+   contrast below 4.5:1 in either theme, then re-attaches those three for one
+   theme (`--theme light|dark`, defaulting to the preferred theme), rewrites
    entities as numeric references, and rasterizes a 2× PNG of each figure.
 
 2. **Write `pr-comment.md` referencing the exported files** as ordinary Markdown

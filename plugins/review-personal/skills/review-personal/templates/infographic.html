@@ -11,7 +11,14 @@
      ../references/infographic-guide.md — copy-adapt them, do not invent
      layouts from scratch.
   5. Self-contained by rule: no external CSS, fonts, scripts, or images.
-     It must render correctly with no network access.
+     It must render correctly with no network access. The inline theme
+     script is part of the design system.
+  6. Set data-default-theme on <html> to the preferred theme: light, dark,
+     or system. `scripts/export-figures.py --preference` prints it.
+  7. Colors come only from the light-dark() tokens in :root. In SVG, use
+     the classes between the figure-styles markers (.node, .edge, .st, ...);
+     never write fill, stroke, or color values in SVG markup. The exporter
+     refuses hard-coded SVG colors and contrast below 4.5:1 in either theme.
 
   SEVERITY CLASS -> border colour
     .high  red     authoritative policy / committed state affected
@@ -19,18 +26,48 @@
     .low   yellow  narrow race, documentation gap, weak test signal
     .ok    green   previously reported, resolved in this revision
 -->
-<html lang="en">
+<html lang="en" data-default-theme="{{DEFAULT_THEME}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{REPO}} #{{PR_NUMBER}} — Review Findings</title>
+<script>
+  /* Theme order: a #theme=light|dark URL fragment, then the reader's saved choice, then the author's default, then the system setting. */
+  (() => {
+    const root = document.documentElement, key = "infographic-theme", valid = (t) => t === "light" || t === "dark";
+    const requested = new URLSearchParams(location.hash.slice(1)).get("theme");
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch {}
+    const initial = [requested, saved, root.dataset.defaultTheme].find(valid);
+    if (initial) root.dataset.theme = initial;
+    const current = () => root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    addEventListener("DOMContentLoaded", () => {
+      const button = document.getElementById("theme-toggle");
+      if (!button) return;
+      const label = () => { button.textContent = current() === "dark" ? "Use light theme" : "Use dark theme"; };
+      button.addEventListener("click", () => {
+        root.dataset.theme = current() === "dark" ? "light" : "dark";
+        try { localStorage.setItem(key, root.dataset.theme); } catch {}
+        label();
+      });
+      label();
+    });
+  })();
+</script>
 <style>
   :root{
-    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#30363d;
-    --tx:#e6edf3; --dim:#9198a1; --faint:#6e7681;
-    --red:#f85149; --org:#db6d28; --yel:#d29922; --grn:#3fb950; --blu:#58a6ff; --pur:#bc8cff; --cyan:#39c5cf;
+    color-scheme:light dark;
+    --bg:light-dark(#ffffff,#0d1117); --panel:light-dark(#f6f8fa,#161b22); --panel2:light-dark(#eef1f4,#1c2129);
+    --line:light-dark(#d0d7de,#30363d); --code-bg:light-dark(#eef1f4,#21262d);
+    --tx:light-dark(#1f2328,#e6edf3); --dim:light-dark(#59636e,#9198a1); --faint:light-dark(#5f6873,#8b949e);
+    --red:light-dark(#b62324,#ff7b72); --org:light-dark(#9e3f00,#e3793a); --yel:light-dark(#8a5c00,#d29922);
+    --grn:light-dark(#18752f,#3fb950); --blu:light-dark(#0757ba,#58a6ff); --pur:light-dark(#6e3fc4,#bc8cff);
+    --cyan:light-dark(#11707a,#39c5cf);
     --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
   }
+  :root[data-theme="light"]{color-scheme:light}
+  :root[data-theme="dark"]{color-scheme:dark}
+  /* contrast: tx dim faint red org yel grn blu pur cyan on bg panel panel2; cyan tx on code-bg; */
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--tx);
     font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
@@ -39,7 +76,7 @@
   h2{font-size:20px;margin:0;letter-spacing:-.01em}
   h3{font-size:14px;margin:22px 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
   p{margin:10px 0}
-  code{font-family:var(--mono);font-size:.88em;background:#21262d;padding:2px 6px;border-radius:4px;color:var(--cyan)}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:var(--cyan)}
   a{color:var(--blu)}
 
   header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
@@ -75,9 +112,21 @@
     padding:18px;margin:18px 0;overflow-x:auto}
   .figcap{font-size:12px;color:var(--faint);margin-top:10px;font-style:italic;text-align:center}
   svg{display:block;margin:0 auto;max-width:100%;height:auto}
+  /* figure-styles:start */
+  .node{fill:var(--panel2);stroke:var(--line);stroke-width:2}
+  .node.high{stroke:var(--red)} .node.med{stroke:var(--org)} .node.low{stroke:var(--yel)}
+  .node.ok{stroke:var(--grn)} .node.info{stroke:var(--blu)}
+  .dashed{stroke-dasharray:6 4}
+  .edge{fill:none;stroke:var(--dim);stroke-width:2}
+  .arrowhead{fill:var(--dim)}
+  .st{font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--tx)}
   .sl{font-family:var(--mono);font-size:11px;fill:var(--tx)}
   .sd{font-family:var(--mono);font-size:10px;fill:var(--dim)}
-  .st{font-family:var(--mono);font-size:12px;font-weight:700}
+  .st.high,.sl.high{fill:var(--red)} .st.med,.sl.med{fill:var(--org)} .st.low,.sl.low{fill:var(--yel)}
+  .st.ok,.sl.ok{fill:var(--grn)} .st.info,.sl.info{fill:var(--blu)}
+  /* figure-styles:end */
+  .theme-toggle{float:right;font:12px var(--mono);color:var(--tx);background:var(--panel);
+    border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
 
   table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
   th{text-align:left;padding:9px 10px;background:var(--panel2);color:var(--dim);
@@ -115,13 +164,14 @@
 
   footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
     font-size:12px;color:var(--faint)}
-  @media print{body{background:#fff;color:#000}.card{break-inside:avoid}}
+  @media print{:root{color-scheme:light}.theme-toggle{display:none}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header>
+  <button type="button" id="theme-toggle" class="theme-toggle">Use dark theme</button>
   <h1>{{SHORT_TITLE}}</h1>
   <div class="sub">Pull request #{{PR_NUMBER}} &middot; <code>{{REPO}}</code> &middot; three-model review</div>
   <div class="meta">

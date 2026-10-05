@@ -22,10 +22,24 @@ Snapshot checked September 25, 2026 (UTC), on the author's macOS machine. Rechec
 
 Do not run `npx`/`pnpm dlx` to silently download a renderer. Do not globally install tools just because an optional path is unavailable. SVG plus the installed rasterizers covers static diagrams.
 
+## Theme check and figure export
+
+[`scripts/theme.py`](../scripts/theme.py) needs only Python 3 and, for export, `rsvg-convert`:
+
+```bash
+python3 <skill>/scripts/theme.py preference                  # light, dark, or system
+python3 <skill>/scripts/theme.py check page.html             # contrast and hard-coded color check, both themes
+python3 <skill>/scripts/theme.py export page.html figures/   # standalone SVG + 2x PNG; --theme light|dark
+```
+
+The preference lives in `~/.config/infographic/preferences.json` as `{"theme": "light"}` (or `dark` or `system`). It belongs to the user, not the plugin; read it, and change it only when the user asks. Exports use it, or light when it is `system`.
+
+To screenshot both themes, append `#theme=light` or `#theme=dark` to the `file://` URL in the Chrome capture below. The fragment overrides both the saved choice and the default.
+
 ## Choose the smallest pipeline
 
 1. **Local discussion or walkthrough:** self-contained HTML/CSS, optionally with inline SVG; open locally.
-2. **Shareable static diagram:** editable SVG, then `rsvg-convert` or Inkscape to PNG.
+2. **Shareable static diagram:** editable SVG, then `rsvg-convert` or Inkscape to PNG. For figures inside an HTML page, use `scripts/theme.py export`.
 3. **Existing HTML figure:** export its SVG without changing the design. If essential layout lives in HTML/CSS, use an available browser capture pipeline; SVG rasterizers do not render full HTML.
 4. **Programmatic raster composition:** Pillow when it genuinely simplifies the drawing; retain the generator and specify fonts explicitly.
 5. **Animation or video:** use only when requested or necessary to explain time-dependent behavior.
@@ -76,9 +90,9 @@ Read it before using it. When present and compatible with the input:
 python3 "$HOME/.copilot/skills/review-personal/scripts/export-figures.py" brief.html figures/
 ```
 
-The inspected version extracts inline SVG, adds a namespace and dark background, supplies its `.st`/`.sl`/`.sd` text styles, rewrites HTML entities, and renders 2x PNGs through `rsvg-convert`. It requires `viewBox` and `aria-label`; use unique, safe `data-figure` values to avoid collisions.
+It is a thin wrapper around its own copy of `theme.py`: it checks contrast and hard-coded colors, then resolves the page's figure styles for one theme, adds a namespace and background, rewrites HTML entities, and renders 2x PNGs through `rsvg-convert`. It requires `viewBox` and `aria-label`; use unique, safe `data-figure` values to avoid collisions.
 
-It is a **template-specific exporter**, not a general browser screenshot tool. It does not copy arbitrary page CSS or export surrounding HTML headings, tables, and captions. Its hard-coded text styles can alter another template. Use explicit self-contained SVG styles, or a browser capture when HTML presentation is essential. Inspect the result against the page.
+It is not a general browser screenshot tool. It copies only the figure-styles block, not arbitrary page CSS, and does not export surrounding HTML headings, tables, and captions. Use explicit self-contained SVG styles, or a browser capture when HTML presentation is essential. Inspect the result against the page.
 
 Do not copy or modify the review helper merely to make this skill self-contained. If it is missing or incompatible, write standalone SVG as the source and use the verified renderer commands instead.
 

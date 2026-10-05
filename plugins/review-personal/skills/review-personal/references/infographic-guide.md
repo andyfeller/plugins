@@ -130,9 +130,17 @@ the pull request, so each one has to satisfy both contexts.
   elements about 45 characters wide.
 - Colour is never the only signal. Pair red with a dashed border, an explicit
   label such as `SKIPPED`, or both.
-- Style text through the template's `.st`/`.sl`/`.sd` classes. They reference CSS
-  custom properties defined on the page; the exporter inlines resolved values, so
-  do not introduce new `var()` references without adding them there too.
+- **Never write a color in SVG markup** — no `fill`, `stroke`, or `color`
+  attributes or inline styles. Use the template's figure classes: `.node` plus a
+  status (`high`, `med`, `low`, `ok`, `info`) and optionally `dashed` for boxes;
+  `.edge` for connectors; `.arrowhead` for marker paths; `.st`, `.sl`, and `.sd`
+  for titles, labels, and detail text, optionally with a status class. Example:
+  `<rect class="node high dashed" .../><text class="st" ...>SKIPPED</text>`.
+  These classes follow the light and dark themes. A hard-coded dark fill
+  keeps its color when the page turns light, and the labels on it become
+  unreadable. The exporter refuses such markup.
+- If a figure needs a new class, add it between the `figure-styles` markers using
+  existing tokens only, so the exporter can resolve it.
 - Prefer plain ASCII in labels. HTML named entities such as `&nbsp;` are legal in
   the brief but undefined in XML; the exporter rewrites the known ones as numeric
   references and fails on anything it cannot resolve.
