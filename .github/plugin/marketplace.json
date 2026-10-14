@@ -6,9 +6,15 @@
   },
   "metadata": {
     "description": "Andy Feller's GitHub Copilot CLI plugins",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "plugins": [
+    {
+      "name": "deadline-safe-seams",
+      "description": "Keep deadline-driven implementations contained, removable, and compatible with long-term architecture.",
+      "version": "0.1.0",
+      "source": "./plugins/deadline-safe-seams"
+    },
     {
       "name": "infographic",
       "description": "Create evidence-backed infographics for GitHub discussions, pull requests, and issues.",

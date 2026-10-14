@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "deadline-safe-seams",
+  "description": "Keep deadline-driven implementations contained, removable, and compatible with long-term architecture.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Andy Feller"
+  },
+  "repository": "https://github.com/andyfeller/plugins",
+  "license": "MIT",
+  "keywords": ["architecture", "deadlines", "code-review", "technical-debt"]
+}
