@@ -148,8 +148,9 @@ Then:
 Before launching, look at the changed paths and diff. Keep focus areas #1 through
 #8 in every code review; file names alone cannot prove that tests, async state,
 fallbacks, failure handling, call-site effects, or contract drift are irrelevant.
-Only trim #9 through #11 when the conditions below clearly apply:
+Only trim #9 through #12 when the conditions below clearly apply:
 
+- The change adds no new implementation, backend, provider, or other variation of an existing behavior, and touches no shared or core logic → drop **Architectural seams and containment** (#12). Keep it whenever the diff adds a second way of doing something the system already does, or edits shared code to accommodate one implementation.
 - No UI component or design-system files changed → drop **Design-system component reuse** (#11).
 - No CLI command, flag, option, user-facing behavior, or `--help`-bearing code changed → remove the `--help` portion of **Stated behavior and documentation consistency** (#10), but retain its issue/contract checks.
 - For a docs-only change, retain #9 and #10 and drop code-specific areas that cannot apply.
@@ -205,10 +206,19 @@ Review the changes specifically for the following. For each finding, cite the fi
 9. **Non-additive breaking changes to UX** — Changes to existing user-facing behavior, flags, defaults, output, feedback timing, or interaction that are not backward compatible. Separate correctness defects from intent-dependent product judgments such as naming or discoverability.
 10. **Stated behavior and documentation consistency** — Compare the implementation literally with the PR description, linked issue, directly related docs, and `--help`/usage text. Check distinctions the contract calls out, including absent vs. false, empty vs. missing, malformed values, retries, and compatibility behavior. Flag user-experience changes that leave help or docs stale.
 11. **Design-system component reuse** — Whether new UI reuses existing design-system components and primitives instead of creating custom one-off components. Flag custom implementations that duplicate an established primitive.
+12. **Architectural seams and containment** — Whether variation is contained behind one seam, so a new implementation can be added or removed without touching shared logic. Do not require a long-term redesign; judge containment and reversibility, and tolerate imperfect internals or duplication that stays inside the implementation's own region. Check:
+    - **Seam:** name the variation point. The incumbent must sit behind the same seam as an ordinary, default implementation, and new implementations must fit behind it, not beside it through parallel or special-case logic. If they cannot share a seam, say so rather than inventing exceptions.
+    - **Selection:** implementation choice is centralized in one registry, factory, or `kind` switch, and adding an implementation mostly adds isolated code plus one registration.
+    - **Leakage (flag these):** implementation-specific branches scattered through shared code; implementation-specific types in shared APIs; lifecycle or orchestration exceptions for one implementation; implementation knowledge duplicated outside its region; callers that must understand backend-specific behavior.
+    - **Core changes carry the burden of proof.** A shared-code change is legitimate only if it benefits every implementation including the incumbent, makes sense without the new implementation, and makes the system more modular. A core change that only props up one implementation belongs in that implementation's region. Foundation changes should normally land as a separate prerequisite PR.
+    - **Removal test:** deleting the implementation region and its single registration must leave the rest coherent and working. It fails if removal means undoing shared control flow, shared types, lifecycle exceptions, or distributed conditionals.
+    - Correctness, error handling, and validation are never acceptable compromises. Diff size, file count, and cross-cutting edits are reasons to investigate, not conclusions.
+
+    Classify each concern as **Pass** (isolated, removal is local), **Contained debt** (imperfect but inside the implementation region, not constraining the core), or **Architectural contamination** (details leak into shared logic or the incumbent bypasses the seam). For contained debt or contamination, cite the files and give a deadline-compatible remediation covering: the smallest viable seam, how the incumbent fits behind it, the implementation region, acceptable duplication, foundation changes to land separately, what remains in the implementation PR, and the exact files and registration the removal test would delete. When the PR is already large, name a concrete stacked-PR order (foundation layers, then the implementation layer) rather than just saying "split this PR". Prefer a coarse seam with contained duplication over a fine-grained framework.
 
 ## Step 4 — Required subagent output format
 
-Instruct each subagent to return findings grouped by the eleven focus areas above, using this shape:
+Instruct each subagent to return findings grouped by the twelve focus areas above (minus any dropped), using this shape:
 
 ```
 ## <Focus area name>
@@ -219,6 +229,8 @@ Instruct each subagent to return findings grouped by the eleven focus areas abov
   why: <one-sentence rationale for the risk>
 ```
 
+For **Architectural seams and containment**, begin the section with `classification: Pass | Contained debt | Architectural contamination`, then list what is already well-contained, each leakage or core-change finding in the shape above, and, for anything other than Pass, the deadline-compatible remediation plan and the exact removal test.
+
 If a focus area has no issues, the subagent should write `- None found` under it. End with a one-line overall risk assessment.
 
 **Critical — make the final message self-contained.** Only the subagent's _final_ assistant message propagates back to me (the orchestrator); none of its intermediate exploration, file reads, or reasoning is visible to me. So the final message must stand on its own: include the `evidence` and `why` lines for every finding, with enough specificity (file, line, the relevant snippet, and the concrete consequence) that I can understand each issue without re-querying. Do not refer to "the analysis above" or context that lives only in the subagent's own transcript.
@@ -227,7 +239,8 @@ If a focus area has no issues, the subagent should write `- None found` under it
 
 Once all three reviews are in, produce a single consolidated report for me:
 
-- Organize by the eleven focus areas.
+- Organize by the twelve focus areas.
+- For **Architectural seams and containment**, report one overall classification (Pass, Contained debt, or Architectural contamination). If reviewers disagree, show each classification and why, and do not average them. Merge the remediation plans into one, keeping the smallest seam that restores containment, and keep the removal test concrete.
 - For each finding, note **which models flagged it** (e.g. `[Grok, OpenAI]`).
 - Rank verified findings ahead of code-path inferences. Model agreement is corroborating evidence, not proof: an independently verified single-model finding outranks an unverified consensus, and three models can repeat the same false positive.
 - De-duplicate overlapping findings; merge them and keep the clearest explanation + fix. A single underlying defect must appear only once, even when reviewers classify it under different focus areas; place it under the most relevant area and note any secondary areas inline.
