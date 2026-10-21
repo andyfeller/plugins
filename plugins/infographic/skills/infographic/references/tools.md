@@ -68,6 +68,8 @@ open diagram.png
 
 Adapt crop coordinates to the region being checked. Use an image-viewing tool to inspect the pixels when available.
 
+Do not use a very tall full-page screenshot as the only visual check. Image viewers normally scale it down to fit the screen, which can make text overflow and connector collisions look acceptable. Treat that capture as an overview, then open each standalone figure at 100% or create crops that preserve the figure's native pixels.
+
 For a PDF requested by the user:
 
 ```bash
@@ -100,7 +102,7 @@ Do not copy or modify the review helper merely to make this skill self-contained
 
 First identify an existing browser automation tool and its browser executable. Verify its local help or API rather than assuming a globally installed Playwright package. Use an isolated temporary browser profile, local assets, and no authenticated browsing context.
 
-Capture at a known viewport and device scale after fonts and layout settle. Prefer one figure or section per image over a very tall page. Inspect desktop and narrow layouts, then the exact exported PNG. Do not send private HTML to an online screenshot service.
+Capture at a known viewport and device scale after fonts and layout settle. Prefer one figure or section per image over a very tall page. Inspect desktop and narrow layouts, then open the exact exported PNG at 100%. The page-level capture verifies responsive composition; the standalone figure or crop verifies text containment, connector routing, and layer order. Do not send private HTML to an online screenshot service.
 
 If no working capture tool is available, use exportable SVG or report that full-page capture remains unavailable. Do not label a Quick Look thumbnail or an uninspected screenshot as equivalent validation.
 

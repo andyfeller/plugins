@@ -113,17 +113,24 @@
                 <path class="arrowhead" d="M0 0 L8 5 L0 10"/>
               </marker>
             </defs>
-            <rect class="node" x="30" y="72" width="250" height="116" rx="10"/>
-            <text class="node-title" x="155" y="115">Starting condition</text>
-            <text class="node-detail" x="155" y="150">Replace with verified input</text>
-            <rect class="node" x="355" y="72" width="250" height="116" rx="10"/>
-            <text class="node-title" x="480" y="115">Action or transformation</text>
-            <text class="node-detail" x="480" y="150">Name what actually happens</text>
-            <rect class="node" x="680" y="72" width="250" height="116" rx="10"/>
-            <text class="node-title" x="805" y="115">Observable result</text>
-            <text class="node-detail" x="805" y="150">Explain why it matters</text>
-            <path class="edge" d="M285 130 H342" marker-end="url(#mechanism-arrow)"/>
-            <path class="edge" d="M610 130 H667" marker-end="url(#mechanism-arrow)"/>
+            <!-- SVG paints later elements over earlier ones. Keep connectors behind nodes and labels. -->
+            <g data-layer="edges">
+              <path class="edge" d="M285 130 H342" marker-end="url(#mechanism-arrow)"/>
+              <path class="edge" d="M610 130 H667" marker-end="url(#mechanism-arrow)"/>
+            </g>
+            <g data-layer="nodes">
+              <rect class="node" x="30" y="72" width="250" height="116" rx="10"/>
+              <rect class="node" x="355" y="72" width="250" height="116" rx="10"/>
+              <rect class="node" x="680" y="72" width="250" height="116" rx="10"/>
+            </g>
+            <g data-layer="labels">
+              <text class="node-title" x="155" y="115">Starting condition</text>
+              <text class="node-detail" x="155" y="150">Replace with verified input</text>
+              <text class="node-title" x="480" y="115">Action or transformation</text>
+              <text class="node-detail" x="480" y="150">Name what actually happens</text>
+              <text class="node-title" x="805" y="115">Observable result</text>
+              <text class="node-detail" x="805" y="150">Explain why it matters</text>
+            </g>
           </svg>
         </div>
         <figcaption>{{FIGURE_CAPTION_AND_EVIDENCE}}</figcaption>

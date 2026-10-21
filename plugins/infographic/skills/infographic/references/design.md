@@ -31,6 +31,16 @@ A diagram is not required for every point. Use prose or a table when there is no
 - Include exact commands and realistic terminal states in user journeys. Mark interactive prototypes and future examples as such.
 - For discussion artifacts, distinguish decisions already made from recommendations and open questions. Do not invent consensus.
 
+## SVG text geometry and paint order
+
+SVG text does not participate in HTML layout. A `<text>` element stays on one line unless the source creates separate `<tspan>` lines, and the browser does not enlarge the surrounding rectangle when that text is too wide or tall.
+
+- Treat every text-bearing node as measured geometry. After rendering, verify the text's actual bounds stay inside the shape with visible padding on all sides. Use the browser's rendered SVG bounds, such as `getBBox()`, when an automation path is available; never infer fit from character count.
+- Split sentence-length details into explicit `<tspan x="..." dy="...">` lines before inspection. If the node still feels dense, widen it, increase its height, shorten the copy, or move supporting detail into the caption. Do not solve overflow by shrinking the whole figure or using very small text.
+- Inspect each dense node and connector junction at 100% scale. A tall full-page screenshot shown fit-to-window can hide overflow that is obvious in the standalone figure.
+- SVG uses document order for layering: later elements paint over earlier elements. Use a predictable order such as background, connectors, node shapes, node text, and foreground labels. Put connectors behind nodes by default, and reserve a gutter or an opaque label background when edge text must cross a line.
+- Group layers explicitly when the figure is complex, for example `<g data-layer="edges">`, `<g data-layer="nodes">`, and `<g data-layer="labels">`. This makes accidental foreground connectors and obscured labels easier to spot and revise.
+
 ## Light and dark themes
 
 The user has repeatedly opened pages whose dark boxes and code pills held text that was invisible on a light page. The cause was a dark-only stylesheet plus SVG shapes with hard-coded dark fills: once the page was shown light, the labels no longer matched what sat behind them. These rules prevent that:
@@ -59,7 +69,7 @@ Each independently exportable figure should have:
 
 Use unique `data-figure` filenames and unique marker IDs across the entire HTML document. Keep slugs simple: lowercase letters, digits, and hyphens. Do not derive filesystem paths from arbitrary source text.
 
-SVG text does not wrap like HTML text. Use separate lines or `<tspan>` elements and check the rendered extents. Do not assume a character count guarantees a fit.
+SVG text does not wrap like HTML text. Use separate lines or `<tspan>` elements and check the rendered extents against the containing shape, with padding. Do not assume a character count guarantees a fit.
 
 An extracted SVG must retain its namespace, viewBox, background, fonts, fills, marker definitions, and any necessary styles. `scripts/theme.py export` resolves the figure-styles block for one theme; do not reference tokens from elsewhere in figure markup. Avoid `foreignObject` when using a non-browser renderer.
 
@@ -69,7 +79,7 @@ Write alt text that explains the mechanism and outcome. Carry it into the Markdo
 
 ## Inspection is an iteration, not a checkbox
 
-Inspect light and dark screenshots of every page. First view the whole image at its intended reading size. Then inspect crops of dense regions. Large pixel dimensions improve sharpness, not information density.
+Inspect light and dark screenshots of every page. First view the whole image at its intended reading size. Then inspect standalone figures or crops of dense regions at 100% scale. A full-page capture viewed fit-to-window is not dense-region inspection. Large pixel dimensions improve sharpness, not information density.
 
 When a user reports clipping, crossing lines, or an unclear relationship, revisit the layout. In the source sessions, replacing a mixed architecture/dependency poster with separate diagrams and replacing a three-column flow with a triangle were more effective than small coordinate adjustments.
 

@@ -70,9 +70,13 @@ Keep the editable source and render it using the selected local tool. Rendering 
 
 Run `python3 <skill>/scripts/theme.py check <page.html>` first. It fails on hard-coded SVG colors and on any declared text/surface pair below 4.5:1 contrast in either theme. Then screenshot the page twice, with `#theme=light` and `#theme=dark` appended to the `file://` URL, and inspect both.
 
-Inspect the actual result at its likely display size and inspect dense regions at full resolution. Check:
+Inspect the actual result at its likely display size and inspect dense regions at full resolution. A full-page screenshot viewed fit-to-window is only an overview; it does not count as inspecting the diagrams inside it. For every dense SVG, open the standalone export at 100% or inspect a crop that contains the complete text-bearing nodes and connector junctions.
+
+Before calling the artifact visually verified:
 
 - No clipped or overflowing text, overlapping elements, unreadable labels, or connectors crossing unrelated boxes.
+- Check every text-bearing shape, not just the figure as a whole. Sentence-length SVG text is suspect because SVG does not wrap it; split it into explicit lines or widen the shape, then confirm the rendered text keeps visible padding from every edge.
+- Check SVG paint order. Draw backgrounds first, connectors next, node shapes after connectors, and node text and labels last unless the diagram intentionally needs a different order. A connector that is later in the document can paint over a node even when its coordinates are otherwise correct.
 - Every label, chip, code span, and badge is readable on the fill directly behind it, in both themes. Text that is visible only when selected is a failure.
 - The visual shows the promised mechanism and direction of flow, not just labeled containers.
 - The image still makes sense without color; arrows, status labels, and alt text carry meaning.
