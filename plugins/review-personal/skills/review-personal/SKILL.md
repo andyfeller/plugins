@@ -12,6 +12,8 @@ You are orchestrating a multi-model code review of the current changes. You do *
 
 The user builds, tests, and reads the code in parallel. The reviewers may run narrowly targeted, read-only verification when it materially raises or lowers confidence in a finding, but they must not duplicate the user's full build or test pass. Their output supplements the user's own review; it does not replace it.
 
+**Presentation contract:** Present every actionable finding completely in the Copilot CLI and make the report visually navigable. Durable reports and visual briefs are additional representations of the same findings, never replacements for the in-conversation explanation. Use consistent headings, compact tables, selective emphasis, and diagrams to make priority, evidence, and consequences apparent while scanning. Completeness does not mean uninterrupted prose, and concision must not remove useful structure. Preserve the visual brief and automatic browser opening in Step 6.
+
 ## Models
 
 Launch one `code-review` subagent per model below using the Task tool's `model` override. These pins select one model each from xAI, OpenAI, and Google, without using Anthropic reviewers:
@@ -249,9 +251,13 @@ If a focus area has no issues, the subagent should write `- None found` under it
 
 ## Step 5 — Aggregate
 
-Once all three reviews are in, produce a single consolidated report for me:
+Once all three reviews are in, consolidate their evidence into one canonical findings record. Use `report.md` in the Step 6 output directory as that durable record; no additional data format is required. Each finding must have a stable ID (`F1`, `F2`, ...), title, severity, confidence, evidence status, location, explanation, recommendation, reporting models, and discussion status when applicable. Assign IDs after de-duplication and keep them stable through follow-ups; do not renumber existing findings when their priority or status changes.
 
-- Organize by the twelve focus areas.
+The CLI report, durable Markdown, HTML brief, and staged pull-request comment must derive from this record, not be independently summarized from the raw reviews. Their layouts may differ, but finding IDs, conclusions, severity, evidence status, and recommendations must agree. Resolve contradictions before presenting the report.
+
+### Consolidation rules
+
+- Retain the applicable focus-area classification for each finding, but organize the user-facing report by finding and priority, not twelve mostly empty sections. The exhaustive per-focus-area format in Step 4 is a reviewer evidence requirement, not the user-facing layout.
 - For **Architectural seams and containment**, report one overall classification (Pass, Contained debt, or Architectural contamination). If reviewers disagree, show each classification and why, and do not average them. Merge the remediation plans into one, keeping the smallest seam that restores containment, and keep the removal test concrete.
 - Do not report a Pass that lacks the required `seam`, `shared outputs changed`, `consumers`, and `removal test` lines (Step 4), even when all three reviewers agree. Report it as **Unsupported Pass**, name what is missing, and send that reviewer a follow-up question (Step 7) before finalizing the report. Three reviewers agreeing on file-level tidiness is not evidence of containment.
 - For each finding, note **which models flagged it** (e.g. `[Grok, OpenAI]`).
@@ -261,17 +267,66 @@ Once all three reviews are in, produce a single consolidated report for me:
 - When an associated PR exists, compare findings with the retained review discussion and mark them **New**, **Already raised — open**, **Already fixed**, or **Disputed/intent-dependent**. Do not repeat an existing comment as a new recommendation.
 - Also work in the other direction: read the retained discussion and linked issue for concerns that no reviewer flagged, especially unresolved questions about where a change belongs, whether to share or split code, or what a shared value should mean. List each one under its focus area as **Already raised — open**, with a link and the people involved. Never report `None found` or a clean Pass for an area while the PR has an open discussion about it; reconcile the two explicitly.
 - Note any model substitutions or a missing family.
-- Finish with a short prioritized action list (highest-risk items first), classifying each action as **Fix in this PR**, **Follow-up**, or **Intent-dependent**. Use **Intent-dependent** when the PR context could make an apparent regression deliberate; do not treat it as a defect until the author confirms the intent.
-- At the very end, list the **live subagent `agent_id`s** by family (from Step 2) and remind me I can ask follow-up questions that you'll route back to the original reviewer (Step 7).
+- Classify recommended actions as **Fix in this PR**, **Follow-up**, or **Intent-dependent**. Use **Intent-dependent** when the PR context could make an apparent regression deliberate; do not treat it as a defect until the author confirms the intent.
 
 Do not editorialize beyond what the subagents found, and do not declare the code "good" or "approved" — I make that call.
+
+### Required CLI report layout
+
+Deliver the report in the conversation without requiring me to open a file or browser. A short summary plus a report path is not a complete delivery. Use the same structure on every run:
+
+1. **Review outcome.** Lead with the number of actionable findings, highest severity, and most important uncertainty. Identify the reviewed scope and head briefly. Separate withdrawn candidates and already-fixed items from the actionable count. If there are no actionable findings, say so without implying approval, then provide coverage and limitations; omit empty finding tables and detail sections.
+2. **Findings overview.** Use a compact table with columns `ID | Severity | Finding | Evidence`. Keep cells short; put long paths, traces, and explanations in the finding details. Use explicit evidence labels such as **Reproduced — production path**, **Reproduced — isolated model only**, or **Code-path inference**. Model agreement is not an evidence status.
+3. **Finding details.** Present every actionable finding in the fixed format below. Do not omit details even for one finding, a single-model concern, or a finding already raised in a pull request. The overview table does not replace these details.
+4. **Coverage and limitations.** Summarize reviewed areas with no findings in a compact statement or table, list exclusions and unavailable sources, and distinguish static inspection from commands actually executed. State model substitutions or missing families. Include the architecture classification with its required supporting evidence, disagreements, unresolved discussion, and withdrawn candidates here when they do not warrant an actionable finding. Do not bury an open concern in a clean-coverage statement.
+5. **Prioritized actions.** Give the next actions in priority order, referencing finding IDs and the action classifications above. A recommendation to reproduce an inferred concern must remain distinct from a recommendation to fix a demonstrated defect.
+6. **Artifacts and follow-up.** Give durable report and visual brief paths and their creation/opening status after the substantive report. At the very end, list the live reviewer IDs by family and explain that follow-up questions can be routed to them. Paths are for persistence and convenience, not instructions to leave the CLI to obtain missing evidence.
+
+Use this finding format, preserving the heading and label order:
+
+```text
+### F1 — <specific problem and consequence>
+
+**Severity:** <level> · **Confidence:** <level> · **Evidence status:** <label>
+**Location:** <file:line> · **Reported by:** <models>
+**Discussion status:** <when applicable>
+
+**Problem**
+<What the code does and how that differs from the intended behavior.>
+
+**Failure scenario**
+<The concrete input, state, or ordered sequence that exposes the issue.>
+
+**Evidence**
+<Relevant code excerpt or precise producer/consumer trace with file:line references.
+State the exact verification command and result when available; distinguish a
+synthetic reproduction from execution of the production path. State what remains
+unverified and distinguish independent corroboration from reviewer agreement.>
+
+**Impact**
+<Who or what is affected and why it matters.>
+
+**Recommendation**
+<Smallest supported fix or next verification step, including its action classification.>
+```
+
+Use actual Markdown formatting, not a code block around the entire delivered report. Put labels on separate paragraphs with readable spacing; avoid compressing the explanation into dense inline rows. Use bold to emphasize severity, uncertainty, consequences, and decisions selectively rather than highlighting every sentence. Do not rely on color or emoji alone to convey meaning.
+
+When a mechanism is easier to understand visually, include a short fenced plain-text flow or a before/after table inside the relevant finding. Keep it readable at normal terminal widths and support it with the explanation and evidence; a diagram is not proof. Use tables for comparisons and scanning, not multi-paragraph cells or long code snippets. Do not fabricate interactive controls or rely on HTML `<details>` sections to hide required content; the report must remain complete in ordinary rendered Markdown.
+
+For a large report, shorten repeated background and no-findings coverage first, never the causal explanation or uncertainty of an actionable finding. If a response limit requires splitting delivery, send explicitly numbered parts in finding order and finish the report in the conversation; do not silently truncate it or substitute an external path.
+
+Before delivery, check that every actionable finding in the overview has a complete detail section, that IDs and evidence labels agree across representations, and that the reader can understand the problem, consequence, and next step without opening an artifact. Save the same substantive report in `report.md`, including coverage, limitations, architecture evidence, and actions.
 
 ## Step 6 — Build the visual findings brief
 
 After the consolidated report, always build a self-contained HTML brief that
 diagrams each finding, then open it. Do not ask whether I want one; I do. Build
-it from the merged report, not from the three raw reviews, so the brief and the
-report cannot disagree.
+it from the canonical findings record in Step 5, not from the three raw reviews.
+Retain finding IDs and evidence status in the brief and staged comment. Visuals
+help understanding and remain part of the workflow, but the complete CLI report
+must stand on its own; opening the browser is never necessary to obtain a
+finding's explanation, evidence, or recommendation.
 
 Use [templates/infographic.html](templates/infographic.html) for the shell and
 design system, and follow
@@ -388,6 +443,8 @@ that translation.
 
 After the consolidated report, I will often ask drill-down questions ("why is finding X high severity?", "are there other call sites affected?", "show me the exact code for Y"). Handle these as follows:
 
+Treat requests such as "expand F1", "show the producer trace for F1", and "compare the reviewers on F1" as conversational drill-downs, not slash commands or a reason to redirect me to an artifact. Keep the answer in the CLI, reference the stable finding ID, and preserve the finding labels from Step 5 when presenting updated details.
+
 **You (the orchestrator) cannot answer deep follow-ups yourself.** You only received each subagent's final summary — not the files they read or the reasoning they did. Do **not** guess, re-derive findings, or re-shell `git diff` to investigate. That defeats the point of the multi-model review.
 
 Instead, route the question back to the subagent(s) that are best positioned to answer:
@@ -395,5 +452,7 @@ Instead, route the question back to the subagent(s) that are best positioned to 
 1. **Pick the target subagent(s).** If my question is about a specific finding, send it to the family/families that flagged it (per the `[Grok, OpenAI]` tags in the report). If it's a general question ("did anyone look at error handling in foo.ts?"), send it to all three.
 2. **Use `write_agent`** with the saved `agent_id` to ask the subagent directly. The subagent retains its full conversation context (its transcript and reasoning), so it can answer from what it actually saw rather than from the lossy summary. Re-state my question clearly and ask it to cite file:line and quote the relevant code.
 3. **End your turn and wait** for the subagent's reply (it arrives as a completion notification). Then `read_agent` and relay the answer to me, attributing it to the model that produced it. If I asked multiple subagents, aggregate their answers the same way as the main report (note consensus vs. single-model).
+
+If follow-up evidence changes a conclusion, severity, recommendation, or evidence status, explicitly correct it in the CLI and update the canonical report and any existing visual brief or staged comment. Preserve the finding ID, mark withdrawn findings as withdrawn rather than deleting their history, and distinguish pending revalidation from a verified fix. Do not leave contradictory versions behind; if an artifact cannot be updated, identify it as stale in the conversation. Never post an updated artifact without my explicit request.
 
 Keep the subagents alive across as many follow-up rounds as I need. Only let them be dismissed when I explicitly say the review is done (or I start a new review scope). If a subagent has already been dismissed and I ask about its findings, tell me it's no longer available and offer to re-launch a fresh reviewer for that family with the same scope.
