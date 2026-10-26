@@ -18,11 +18,11 @@ The user builds, tests, and reads the code in parallel. The reviewers may run na
 
 Launch one `code-review` subagent per model below using the Task tool's `model` override. These pins select one model each from xAI, OpenAI, and Google, without using Anthropic reviewers:
 
-| Family | Model id           |
-| ------ | ------------------ |
-| Grok   | `grok-4.7`         |
-| OpenAI | `gpt-6.1-sol`      |
-| Gemini | `gemini-3.8-flash` |
+| Family | Model id         |
+| ------ | ---------------- |
+| Grok   | `grok-4.7`       |
+| OpenAI | `gpt-6.1-sol`    |
+| Gemini | `gemini-4-argon` |
 
 If a model id is unavailable or disabled in this environment, substitute the newest enabled pickable model from that same family supported by the Task tool's `model` override, and note the exact model id and reason for the substitution in the final report. Do not substitute an Anthropic model or `auto`; either could defeat the selected model mixture. If no supported, enabled model exists in a family, explicitly report the missing review rather than substituting another family. Never silently drop a family — always end with three reviews (or an explicit note about why one is missing).
 
