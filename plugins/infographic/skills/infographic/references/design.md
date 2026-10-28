@@ -12,6 +12,7 @@ These are working defaults derived from the session evidence, not a universal vi
 | Architecture across delivery tracks | Layered grid | Existing and proposed components, with a separate dependency map |
 | Current versus proposed behavior | Matched side-by-side panels | Same entities and scale so the change, not the decoration, stands out |
 | Ordering or early exit | Timeline or paired sequence | Committed steps, failure point, skipped work, and any race window |
+| State that changes with each action | Frame-by-frame simulation | The action, the complete visible state after it, and the reason, for every version side by side |
 | Caller-dependent behavior | Caller matrix plus gate | Which caller supplies the condition and which path differs |
 | Contract mismatch | Source/transform/contract panels | Exact differences and their consequence |
 | User journey | Numbered steps with terminal mockups | User input, visible response, branching conditions, and terminal states |
@@ -77,10 +78,43 @@ HTML named entities such as `&nbsp;` are not generally defined in XML. Prefer pl
 
 Write alt text that explains the mechanism and outcome. Carry it into the Markdown image reference.
 
+## Frame-by-frame simulations
+
+A simulation lets the reader press Next and watch a system change one action at a time, with each version side by side. It works when the problem lives in the order of events: the reader sees the moment where the versions split, instead of being told about it. The October 28 lesson in [session-lessons.md](session-lessons.md) records where this came from.
+
+Start from [simulation.html](../templates/simulation.html). It draws the controls, panels, and a text version of every frame from one JSON block, `#simulation-data`; change the data, not the generated markup.
+
+**Plan the story before the page.**
+
+- Write the question the simulation answers, as the reader would ask it. Example: "Two requests add one to the same count. Does the saved count end at 7?"
+- Use a concrete scenario with short, plain names: "A · Write the summary," not "message 1." Introduce each name once above the simulation.
+- Base the steps on a real sequence: a regression test, a reproduction, or the code path. Note where the story departs from that sequence and why.
+- Show only the state that explains the outcome, typically three to six fields. Include the field that reveals the result, such as a delivery count or the final value.
+- Keep each frame to one user action or one system event. Five to nine frames is a useful range; split a longer story into two simulations.
+
+**Write each frame as complete state.**
+
+- Every frame lists every field for every version, even when nothing changed. Readers jump between frames, and the verifier compares whole states. The page marks what changed from the previous frame with a **Changed** label, so the author does not have to.
+- Each frame has a short `step` for its button, an `action` (what the user or system did), a `title` (what happened), a `description` (why, in plain language), and an `evidence` label: `observed`, `source-confirmed`, `inference`, `proposed`, or `open`.
+- Each version's state has a `reason` that explains its own result in that frame.
+- Use `tone` (`bad`, `good`, or `focus`) sparingly, for the values the reader should look at. Pair a tone with a `note` that says the same thing in words, such as "Should be 7," so the meaning survives without color.
+- Model each value from the source, not from intuition. In the session that introduced this pattern, the first draft showed history storing a prompt twice; the source removes duplicates before adding. A rule written from the source would have caught it.
+
+**Check the story with rules.** When the source states something that must always be true, write it as a rule in a file like [simulation.rules.mjs](../templates/simulation.rules.mjs) and pass it to `simulation.mjs verify --rules`. Rules run against the data for every frame and version, before the browser opens.
+
+**Keep the page honest and usable.**
+
+- Keep the "Illustrated simulation, not a recording" line (`data-disclosure`). Put sources, simplifications, and what the simulation leaves out in the page footer.
+- Keep the same versions, fields, and layout in every frame, so only the state changes.
+- Do not start playing on load. The template's Play is reader-initiated, pauses when the tab is hidden, stops on the last frame, and avoids transitions when the reader prefers reduced motion.
+- Keep the keyboard controls, the live region that announces each frame, and the **Read every frame as text** section. Printing shows that text version instead of the controls.
+- A link ending in `#frame=4` opens the page on frame 4, which is useful when discussing one moment.
+- If the state needs a shape the template does not offer, extend the renderer and its verifier together rather than hand-editing frames.
+
 ## Inspection is an iteration, not a checkbox
 
 Inspect light and dark screenshots of every page. First view the whole image at its intended reading size. Then inspect standalone figures or crops of dense regions at 100% scale. A full-page capture viewed fit-to-window is not dense-region inspection. Large pixel dimensions improve sharpness, not information density.
 
 When a user reports clipping, crossing lines, or an unclear relationship, revisit the layout. In the source sessions, replacing a mixed architecture/dependency poster with separate diagrams and replacing a three-column flow with a triangle were more effective than small coordinate adjustments.
 
-For HTML, check desktop and narrow widths and any interactive controls. If browser automation is unavailable, open the page for human inspection and report the unverified parts. For GitHub exports, separately inspect the exported PNG; a correct local HTML page does not prove an extracted figure is correct.
+For HTML, check desktop and narrow widths and any interactive controls. For a simulation, `scripts/simulation.mjs verify` does this for every frame; still inspect its screenshots. If browser automation is unavailable, open the page for human inspection and report the unverified parts. For GitHub exports, separately inspect the exported PNG; a correct local HTML page does not prove an extracted figure is correct.

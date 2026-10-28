@@ -4,7 +4,7 @@ This file explains where the skill's rules came from. It records preferences, fa
 
 ## Coverage and limitations
 
-The rules came from a review of 14 Copilot CLI sessions between August 24 and September 25, 2026 that mentioned infographics. Most of the activity happened between September 10 and September 24. Some sessions overlapped, so this isn't a count of 14 separate graphics.
+The rules came from a review of 14 Copilot CLI sessions between August 24 and September 25, 2026 that mentioned infographics, plus later sessions recorded individually below. Most of the activity happened between September 10 and September 24. Some sessions overlapped, so this isn't a count of 14 separate graphics.
 
 The evidence came from session turns, tool calls, existing infographic templates and export helpers, sample HTML output, and the help for installed tools. Session references and private project details were removed from this version.
 
@@ -24,6 +24,7 @@ The evidence came from session turns, tool calls, existing infographic templates
 | September 23 | Absolute attachment paths didn't match relative Markdown image references, which produced broken images and duplicate attachments. | Use identical path strings, and inspect the saved comment after an authorized post. |
 | October 5 | The user had to point out several times that labels inside dark diagram boxes and code pills were invisible when a findings page was viewed in light mode. The template was dark-only and its SVG boxes had hard-coded dark fills. | Every page supports both themes from paired tokens, SVG markup has no color values, a script enforces 4.5:1 contrast in both themes, and the user's preferred theme sets the default. |
 | September 24 | A detailed local discussion turned into a summary with decisions and tradeoffs, but the local HTML files it mentioned weren't accessible from the posted comment. | Keep a detailed local source and a short version for sharing. Say whether each visual is local, uploaded, or embedded. |
+| October 28 | Asked to "simulate what happens frame by frame" for a pull request about a key that could replace a recalled prompt, a page with matched before-and-after panels and playback controls explained the bug better than a static diagram. The user asked to make it a reusable pattern. The first draft showed history storing a prompt twice, which the source does not do; a browser check written from the source caught it. | Offer frame-by-frame simulations for behavior that depends on order. Model every frame's complete state from the source, check stated rules automatically, and label the page as an illustration, not a recording. |
 
 ## Maintenance
 

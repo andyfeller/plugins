@@ -8,6 +8,8 @@ Keep the editable HTML/SVG and place exports in `figures/` with stable names suc
 
 PNG is the default for predictable reproduction of the approved visual. Do not substitute Mermaid just because it is easy to paste. If an upload route is unavailable, retain the PNGs and explain the limitation; ask before changing formats.
 
+For a simulation, a local HTML page cannot be shared as an interactive attachment. Use `scripts/simulation.mjs export` and choose what the reader needs: the key two or three frame PNGs for a comment that makes one point, every frame for a full walkthrough, or the GIF for a quick overview. A GIF cannot be paused and loses some color detail, so place the frame images after it. Keep the "illustrated simulation" wording in the accompanying prose, and edit the generated `frames.md` down to the frames you use.
+
 Recheck current help for the exact destination:
 
 ```bash

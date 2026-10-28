@@ -1,6 +1,6 @@
 ---
 name: infographic
-description: Create or revise evidence-backed infographics for discussions, pull requests, issues, architecture explanations, and user journeys. Use when asked to explain something visually, create an HTML infographic or PNG, illustrate review findings, mock up an experience, or export existing visuals for GitHub. Preserves editable sources, checks rendered output, and stages publishing without uploading or posting.
+description: Create or revise evidence-backed infographics for discussions, pull requests, issues, architecture explanations, and user journeys, including interactive frame-by-frame simulations of behavior over time. Use when asked to explain something visually, create an HTML infographic or PNG, simulate or step through what happens, illustrate review findings, mock up an experience, or export existing visuals for GitHub. Preserves editable sources, checks rendered output, and stages publishing without uploading or posting.
 user-invocable: true
 ---
 
@@ -35,6 +35,9 @@ Identify which kind of artifact is needed:
 | Walk through an experience | User action, exact command, prompt or mockup, state transition, result, important error branches |
 | Discuss a decision | Current behavior, options with concrete examples, tradeoffs, settled decisions, remaining questions |
 | Explain review findings | Trigger, mechanism, consequence, evidence quality, suggested fix or follow-up |
+| Show behavior that unfolds over time | Frame-by-frame simulation: the same actions applied to each version, the complete visible state after every action, and why each change happens |
+
+Reach for a simulation when the explanation depends on order: a race, a regression, a sequence of key presses, a retry, or a state change that a single diagram would flatten. A static diagram is still better for structure, ownership, and data flow.
 
 Do not turn a neutral system explanation into a diagnosis. Include hypotheses or recommendations only when requested or needed, and keep them separate from verified behavior.
 
@@ -60,6 +63,8 @@ Choose a layout from the design guide before placing boxes. One mechanism per fi
 
 Use [brief.html](templates/brief.html) as an optional starting point for a general explanation. Replace every `{{PLACEHOLDER}}`, adapt or remove the example figure, and remove irrelevant sections. Do not force a triangular relationship into its example pipeline.
 
+For a frame-by-frame simulation, start from [simulation.html](templates/simulation.html) and follow **Frame-by-frame simulations** in the design guide. Model the story as data first: name the scenario, list the state the reader must see, and write each frame's state from source code, tests, or observed runs. Where the source states a rule, such as "history never stores the same text twice," write it in a rules file like [simulation.rules.mjs](templates/simulation.rules.mjs) so a wrong frame fails the check. Label the page as an illustrated simulation, not a recording.
+
 For a `review-personal` findings brief, retain that skill's established template and figure conventions instead of restyling it. Its local helpers are documented in the tool reference; they are optional dependencies, not assumed installations on other machines.
 
 Lead with the plain-language behavior. Introduce implementation identifiers only after explaining what they do and why they matter. Use concrete scenarios when scope or lifetime is hard to understand.
@@ -69,6 +74,8 @@ Lead with the plain-language behavior. Introduce implementation identifiers only
 Keep the editable source and render it using the selected local tool. Rendering success and well-formed XML do not establish visual quality.
 
 Run `python3 <skill>/scripts/theme.py check <page.html>` first. It fails on hard-coded SVG colors and on any declared text/surface pair below 4.5:1 contrast in either theme. Then screenshot the page twice, with `#theme=light` and `#theme=dark` appended to the `file://` URL, and inspect both.
+
+For a simulation, run `node <skill>/scripts/simulation.mjs verify <page.html> [--rules <rules.mjs>]` instead of taking manual screenshots. It checks that every frame lists every field for every version, applies the rules, steps through every frame in both themes, tests the controls and printed version, checks 600- and 420-pixel widths for overflow, and saves screenshots to inspect. A passing check proves the page matches its data, not that the data is true; the source evidence does that.
 
 Inspect the actual result at its likely display size and inspect dense regions at full resolution. A full-page screenshot viewed fit-to-window is only an overview; it does not count as inspecting the diagrams inside it. For every dense SVG, open the standalone export at 100% or inspect a crop that contains the complete text-bearing nodes and connector junctions.
 
@@ -88,7 +95,7 @@ Fix structure before shrinking text or increasing image resolution. If visual in
 
 ## 5. Deliver and optionally stage
 
-Open the local artifact and provide its exact path. For sharing, prepare concise Markdown, descriptive alt text, and PNG exports using the publishing guide. A local HTML file is not a shareable GitHub attachment.
+Open the local artifact and provide its exact path. For sharing, prepare concise Markdown, descriptive alt text, and PNG exports using the publishing guide. A local HTML file is not a shareable GitHub attachment. For a simulation, `simulation.mjs export` saves one PNG per frame, a `frames.md` with alt text, and, with `--gif`, an animated GIF; inspect them like any other export.
 
 Keep prose and figures synchronized after edits. Preserve the source revision, evidence limitations, and important open questions in the artifact itself, not only in chat.
 
