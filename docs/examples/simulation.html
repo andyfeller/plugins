@@ -1,0 +1,628 @@
+<!doctype html>
+
+<html lang="en" data-default-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How two saves can lose one update</title>
+  <script>
+    /* Theme order: a #theme=light|dark URL fragment, then the reader's saved choice, then the author's default, then the system setting. */
+    (() => {
+      const root = document.documentElement, key = "infographic-theme", valid = (t) => t === "light" || t === "dark";
+      const requested = new URLSearchParams(location.hash.slice(1)).get("theme");
+      let saved = null;
+      try { saved = localStorage.getItem(key); } catch {}
+      const initial = [requested, saved, root.dataset.defaultTheme].find(valid);
+      if (initial) root.dataset.theme = initial;
+      const current = () => root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      addEventListener("DOMContentLoaded", () => {
+        const button = document.getElementById("theme-toggle");
+        if (!button) return;
+        const label = () => { button.textContent = current() === "dark" ? "Use light theme" : "Use dark theme"; };
+        button.addEventListener("click", () => {
+          root.dataset.theme = current() === "dark" ? "light" : "dark";
+          try { localStorage.setItem(key, root.dataset.theme); } catch {}
+          label();
+        });
+        label();
+      });
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0d1117);
+      --panel: light-dark(#f6f8fa, #161b22);
+      --raised: light-dark(#ffffff, #212830);
+      --line: light-dark(#b6bec7, #46515e);
+      --text: light-dark(#1f2328, #e6edf3);
+      --muted: light-dark(#515c68, #b1bac4);
+      --accent: light-dark(#0759bd, #79c0ff);
+      --bad: light-dark(#9e1c23, #ffb1b8);
+      --bad-bg: light-dark(#ffebe9, #391b22);
+      --good: light-dark(#116329, #8ee0a4);
+      --good-bg: light-dark(#dafbe1, #102b1c);
+      --focus: light-dark(#6639a6, #d2b5ff);
+      --focus-bg: light-dark(#f3edff, #2b2040);
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    /* contrast: text muted accent on bg panel raised; bad on bad-bg; good on good-bg; focus on focus-bg; */
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, sans-serif; }
+    main { max-width: 1200px; margin: auto; padding: 32px 24px 48px; }
+    h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 10px 0 14px; }
+    h2 { font-size: 21px; line-height: 1.3; margin: 0 0 10px; }
+    h3 { font-size: 18px; line-height: 1.3; margin: 0; }
+    p { margin: 8px 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; background: var(--raised); color: var(--text); }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { cursor: default; opacity: .48; }
+    button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible, #simulator:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    code, kbd { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+    a { color: var(--accent); overflow-wrap: anywhere; }
+    .meta, .small, footer { color: var(--muted); font-size: 14px; }
+    .header-line { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .answer { border-left: 4px solid var(--accent); padding: 12px 18px; background: var(--panel); font-size: 18px; }
+    .chip { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1.4; padding: 2px 8px; border-radius: 5px; border: 1px solid var(--line); color: var(--text); background: var(--panel); white-space: nowrap; }
+    .cast { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 22px 0; }
+    .cast article { padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+    .cast strong { color: var(--accent); }
+    #simulator { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+    .toolbar { padding: 18px 22px 14px; border-bottom: 1px solid var(--line); }
+    .toolbar-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .toolbar h2 { font-size: 19px; margin: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    #play { min-width: 88px; font-weight: 700; color: var(--accent); }
+    .range-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+    #progress { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
+    #frame-count { min-width: 96px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; margin-top: 14px; }
+    .steps button { padding: 6px 4px; font-size: 13px; line-height: 1.3; min-height: 44px; }
+    .steps button[aria-current="step"] { border: 2px solid var(--accent); padding: 5px 3px; font-weight: 750; color: var(--accent); }
+    .frame-story { background: var(--raised); padding: 16px 22px; border-bottom: 1px solid var(--line); }
+    .story-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .action { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .frame-story h3 { margin-top: 6px; font-size: 20px; }
+    .frame-story p { color: var(--muted); margin-bottom: 0; }
+    .comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; padding: 20px 22px; }
+    .version { min-width: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--raised); display: flex; flex-direction: column; }
+    .version-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .version[data-kind="before"] .tag { color: var(--bad); background: var(--bad-bg); border-color: var(--bad); }
+    .version[data-kind="after"] .tag { color: var(--good); background: var(--good-bg); border-color: var(--good); }
+    .rows { padding: 4px 16px 10px; flex: 1; }
+    .row { display: grid; grid-template-columns: minmax(96px, 30%) 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .row:last-child { border-bottom: 0; }
+    .label { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .changed { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--panel); border: 1px solid var(--accent); border-radius: 4px; padding: 0 5px; }
+    .value { min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+    .value[data-tone] { border-radius: 6px; padding: 2px 8px; border: 1px solid; }
+    .value[data-tone="bad"] { color: var(--bad); background: var(--bad-bg); border-color: var(--bad); }
+    .value[data-tone="good"] { color: var(--good); background: var(--good-bg); border-color: var(--good); }
+    .value[data-tone="focus"] { color: var(--focus); background: var(--focus-bg); border-color: var(--focus); }
+    .note { display: block; font-size: 12px; font-weight: 700; }
+    .value ol { list-style: none; margin: 0; padding: 0; }
+    .value li { padding: 2px 6px; border: 1px solid transparent; border-radius: 5px; }
+    .value li[aria-current="true"] { font-weight: 700; border-color: currentColor; }
+    .reason { margin: 0; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--panel); font-size: 14px; }
+    .sim-note { margin: 0; padding: 0 22px 18px; }
+    .transcript { margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 12px 18px; }
+    .transcript summary { cursor: pointer; font-weight: 700; }
+    .transcript ol { padding-left: 22px; }
+    .transcript > ol > li { margin: 14px 0; }
+    .transcript ul { margin: 4px 0; }
+    .takeaways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 22px; margin-top: 26px; }
+    .takeaways article { border-top: 3px solid var(--line); padding-top: 14px; }
+    footer { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 16px; overflow-wrap: anywhere; }
+    /* figure-styles:start */
+    /* The simulation uses responsive HTML so every label can wrap. */
+    /* figure-styles:end */
+    .exporting .controls, .exporting .range-row, .exporting .sim-note { display: none; }
+    @media (prefers-reduced-motion: no-preference) { .value, .row { transition: background-color .2s, border-color .2s; } }
+    @media (max-width: 600px) {
+      main { padding: 20px 12px 32px; }
+      .toolbar-head { flex-direction: column; align-items: flex-start; }
+      .toolbar, .frame-story { padding-left: 14px; padding-right: 14px; }
+      .comparison { padding: 14px; }
+      .steps { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+      .steps button { font-size: 12px; }
+      .row { grid-template-columns: 1fr; gap: 4px; }
+      .label { flex-direction: row; align-items: center; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      #theme-toggle, #simulator { display: none; }
+      .transcript > summary { display: none; }
+      .transcript::details-content { content-visibility: visible; display: block; }
+      .transcript { border: 0; padding: 0; }
+      .transcript > ol > li, .cast article, .takeaways article { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="header-line">
+        <p class="meta">Infographic / interactive teaching example</p>
+        <button type="button" id="theme-toggle">Use dark theme</button>
+      </div>
+      <h1>How two saves can lose one update</h1>
+      <p class="answer">Step through the same two requests: an unguarded write loses an update; an atomic check-and-save with retry preserves both.</p>
+      <p class="meta">Fictional example from andyfeller/plugins at 06c94e8. October 29, 2026.</p>
+    </header>
+
+    <div class="cast" aria-label="Who and what appears in the simulation">
+      
+      <article><p><strong>Request A</strong> and <strong>Request B</strong> each add one to a saved count. They run at the same time.</p></article>
+      <article><p>The <strong>saved count</strong> is the single value both requests read and then replace. It starts at 5.</p></article>
+    </div>
+
+    <section id="simulator" tabindex="0" aria-labelledby="question">
+      <div class="toolbar">
+        <div class="toolbar-head">
+          <div>
+            <h2 id="question"></h2>
+            <p class="small" data-disclosure>Illustrated simulation, not a recording.</p>
+          </div>
+          <div class="controls">
+            <button type="button" id="previous" aria-label="Previous frame">Back</button>
+            <button type="button" id="play" aria-pressed="false">Play</button>
+            <button type="button" id="next" aria-label="Next frame">Next</button>
+            <button type="button" id="restart">Restart</button>
+          </div>
+        </div>
+        <div class="range-row">
+          <label for="progress" class="small" id="frame-count"></label>
+          <input id="progress" type="range" min="0" value="0" step="1">
+        </div>
+        <nav class="steps" id="steps" aria-label="Simulation frames"></nav>
+      </div>
+      <div class="frame-story" aria-live="polite" aria-atomic="true">
+        <div class="story-head"><span class="action" id="frame-action"></span><span class="chip" id="frame-evidence"></span></div>
+        <h3 id="frame-title"></h3>
+        <p id="frame-description"></p>
+      </div>
+      <div class="comparison" id="versions"></div>
+      <p class="sim-note small">Focus the simulation and use <kbd>Left</kbd> and <kbd>Right</kbd> to step, <kbd>Home</kbd> and <kbd>End</kbd> to jump, or <kbd>Space</kbd> to play and pause. A <span class="changed">Changed</span> marker shows what differs from the previous frame.</p>
+    </section>
+
+    <details class="transcript" id="transcript">
+      <summary>Read every frame as text</summary>
+      <ol id="transcript-frames"></ol>
+    </details>
+
+    <div class="takeaways">
+      <article>
+        <h2>The save must check and write as one operation</h2>
+        <p>Both requests read 5. Once A saves 6, B's copy is stale. An atomic check-and-save rejects B's stale write; B reads again and saves 7.</p>
+      </article>
+      <article>
+        <h2>What is settled, and what remains open</h2>
+        <p>This example fixes the event order so the race is easy to see. It is not a product recording, performance measurement, or database recommendation.</p>
+      </article>
+    </div>
+
+    <footer>
+      <p><strong>Sources:</strong> <a href="../../plugins/infographic/skills/infographic/templates/simulation.html">The plugin's shipped simulation template</a> supplies this fictional model and UI. <a href="simulation.rules.mjs">The example rules</a> check its modeled counts. <a href="showcase.html">Return to the visual gallery.</a></p>
+      <p><strong>Evidence limits:</strong> All frames are labeled inference because no production system was inspected. The guarded save is assumed atomic. Network errors, contention beyond two requests, and retry limits are omitted. Passing the rules checks internal consistency only.</p>
+      <p><strong>Artifact status:</strong> Local, self-contained HTML. Not uploaded or posted.</p>
+      <noscript><p>The interactive simulation needs JavaScript. The explanation and sources above remain readable; ask for the exported frame images for a static version.</p></noscript>
+    </footer>
+  </main>
+
+  
+  <script type="application/json" id="simulation-data">
+{
+  "question": "Two requests add one to the same count. Does the saved count end at 7?",
+  "versions": [
+    {
+      "id": "before",
+      "title": "Read, then save",
+      "tag": "An update can be lost",
+      "kind": "before"
+    },
+    {
+      "id": "after",
+      "title": "Atomic guarded save",
+      "tag": "Both updates count",
+      "kind": "after"
+    }
+  ],
+  "fields": [
+    {
+      "id": "a",
+      "label": "Request A"
+    },
+    {
+      "id": "b",
+      "label": "Request B"
+    },
+    {
+      "id": "saved",
+      "label": "Saved count"
+    },
+    {
+      "id": "counted",
+      "label": "Updates counted"
+    }
+  ],
+  "frames": [
+    {
+      "id": "start",
+      "step": "Start",
+      "evidence": "inference",
+      "action": "Set up",
+      "title": "Both requests are about to add one",
+      "description": "The saved count is 5. If both additions count, it should end at 7.",
+      "states": {
+        "before": {
+          "a": "Not started",
+          "b": "Not started",
+          "saved": "5",
+          "counted": "0 of 2",
+          "reason": "Nothing has happened yet."
+        },
+        "after": {
+          "a": "Not started",
+          "b": "Not started",
+          "saved": "5",
+          "counted": "0 of 2",
+          "reason": "Same starting point. Only the save step differs."
+        }
+      }
+    },
+    {
+      "id": "a-reads",
+      "step": "A reads",
+      "evidence": "inference",
+      "action": "Request A reads",
+      "title": "A sees 5",
+      "description": "A reads the saved count and plans to save 6.",
+      "states": {
+        "before": {
+          "a": {
+            "text": "Read 5, will save 6",
+            "tone": "focus"
+          },
+          "b": "Not started",
+          "saved": "5",
+          "counted": "0 of 2",
+          "reason": "A is holding a copy of the count, not the count itself."
+        },
+        "after": {
+          "a": {
+            "text": "Read 5, will save 6",
+            "tone": "focus"
+          },
+          "b": "Not started",
+          "saved": "5",
+          "counted": "0 of 2",
+          "reason": "Same read. A also remembers that it saw 5."
+        }
+      }
+    },
+    {
+      "id": "b-reads",
+      "step": "B reads",
+      "evidence": "inference",
+      "action": "Request B reads",
+      "title": "B also sees 5",
+      "description": "A has not saved yet, so B reads the same 5 and also plans to save 6.",
+      "states": {
+        "before": {
+          "a": "Read 5, will save 6",
+          "b": {
+            "text": "Read 5, will save 6",
+            "tone": "focus"
+          },
+          "saved": "5",
+          "counted": "0 of 2",
+          "reason": "Two copies of the same old value now exist."
+        },
+        "after": {
+          "a": "Read 5, will save 6",
+          "b": {
+            "text": "Read 5, will save 6",
+            "tone": "focus"
+          },
+          "saved": "5",
+          "counted": "0 of 2",
+          "reason": "Same race. The difference appears when they save."
+        }
+      }
+    },
+    {
+      "id": "a-saves",
+      "step": "A saves",
+      "evidence": "inference",
+      "action": "Request A saves",
+      "title": "A saves 6",
+      "description": "The count was still 5 when A saved, so both versions accept A's change.",
+      "states": {
+        "before": {
+          "a": "Saved 6",
+          "b": "Read 5, will save 6",
+          "saved": "6",
+          "counted": "1 of 2",
+          "reason": "One update counted. B's plan is now based on an old value."
+        },
+        "after": {
+          "a": "Saved 6",
+          "b": "Read 5, will save 6",
+          "saved": "6",
+          "counted": "1 of 2",
+          "reason": "The count matched what A read, so the save succeeds."
+        }
+      }
+    },
+    {
+      "id": "b-saves",
+      "step": "B saves",
+      "evidence": "inference",
+      "action": "Request B saves",
+      "title": "B tries to save 6 over 6",
+      "description": "The first version writes 6 again, so B adds nothing. The second atomically checks the saved count and rejects B's stale write.",
+      "states": {
+        "before": {
+          "a": "Saved 6",
+          "b": {
+            "text": "Saved 6",
+            "tone": "bad",
+            "note": "B's update is lost"
+          },
+          "saved": {
+            "text": "6",
+            "tone": "bad",
+            "note": "Should be 7"
+          },
+          "counted": {
+            "text": "1 of 2",
+            "tone": "bad",
+            "note": "One update lost"
+          },
+          "reason": "B replaces 6 with 6. Both requests finish, but the count includes only one addition."
+        },
+        "after": {
+          "a": "Saved 6",
+          "b": {
+            "text": "Rejected: count is now 6",
+            "tone": "focus",
+            "note": "Will read again"
+          },
+          "saved": "6",
+          "counted": "1 of 2",
+          "reason": "The save is refused because the count is no longer the 5 that B read."
+        }
+      }
+    },
+    {
+      "id": "b-retries",
+      "step": "B retries",
+      "evidence": "inference",
+      "action": "Request B tries again",
+      "title": "Only the second version retries",
+      "description": "B reads the current count, 6, and saves 7.",
+      "states": {
+        "before": {
+          "a": "Saved 6",
+          "b": "Saved 6",
+          "saved": "6",
+          "counted": "1 of 2",
+          "reason": "Nothing tells B to retry. The lost update stays lost."
+        },
+        "after": {
+          "a": "Saved 6",
+          "b": {
+            "text": "Read 6, saved 7",
+            "tone": "good"
+          },
+          "saved": {
+            "text": "7",
+            "tone": "good"
+          },
+          "counted": {
+            "text": "2 of 2",
+            "tone": "good"
+          },
+          "reason": "B's retry starts from the real count, so both additions count."
+        }
+      }
+    },
+    {
+      "id": "result",
+      "step": "Result",
+      "evidence": "inference",
+      "action": "Compare results",
+      "title": "Same two requests, different final counts",
+      "description": "Read-then-save ends at 6. Save-only-if-unchanged ends at 7.",
+      "states": {
+        "before": {
+          "a": "Saved 6",
+          "b": "Saved 6",
+          "saved": {
+            "text": "6",
+            "tone": "bad",
+            "note": "Wrong"
+          },
+          "counted": {
+            "text": "1 of 2",
+            "tone": "bad",
+            "note": "One update lost"
+          },
+          "reason": "The result depends on timing, and nothing reports the loss."
+        },
+        "after": {
+          "a": "Saved 6",
+          "b": "Read 6, saved 7",
+          "saved": {
+            "text": "7",
+            "tone": "good",
+            "note": "Correct"
+          },
+          "counted": {
+            "text": "2 of 2",
+            "tone": "good"
+          },
+          "reason": "The extra read costs one retry and prevents the lost update."
+        }
+      }
+    }
+  ]
+}
+</script>
+  <script>
+    (() => {
+      const data = JSON.parse(document.getElementById("simulation-data").textContent);
+      const { versions, fields, frames } = data;
+      const evidenceLabels = { "observed": "Observed", "source-confirmed": "Source-confirmed", "inference": "Inference", "proposed": "Proposed", "open": "Open" };
+      const simulator = document.getElementById("simulator");
+      const byId = (id) => document.getElementById(id);
+      const el = (tag, attributes = {}, text) => {
+        const node = document.createElement(tag);
+        for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+        if (text !== undefined) node.textContent = String(text);
+        return node;
+      };
+      const normalize = (value) => typeof value === "object" && value !== null ? value : { text: String(value ?? "") };
+      // A highlight alone is not a change; mark a row only when what it says changed.
+      const content = (value) => { const v = normalize(value); return JSON.stringify([v.text, v.items, v.current, v.note]); };
+      const plain = (value) => {
+        const v = normalize(value);
+        const body = v.items ? v.items.map((item, i) => i === v.current ? `${item} (current)` : item).join(", ") : v.text;
+        return v.note ? `${body} (${v.note})` : body;
+      };
+
+      byId("question").textContent = data.question;
+      const progress = byId("progress");
+      progress.max = String(frames.length - 1);
+      progress.setAttribute("aria-label", "Choose a simulation frame");
+      frames.forEach((frame, index) => {
+        const button = el("button", { type: "button", "data-frame": index }, `${index + 1} · ${frame.step}`);
+        button.addEventListener("click", () => goTo(index));
+        byId("steps").append(button);
+      });
+      for (const version of versions) {
+        const panel = el("article", { class: "version", "data-version": version.id, "data-kind": version.kind || "neutral", "aria-labelledby": `version-${version.id}` });
+        const head = el("div", { class: "version-head" });
+        head.append(el("h3", { id: `version-${version.id}` }, version.title));
+        if (version.tag) head.append(el("span", { class: "chip tag" }, version.tag));
+        const rows = el("div", { class: "rows" });
+        for (const field of fields) {
+          const row = el("div", { class: "row", "data-row": field.id });
+          const label = el("div", { class: "label" });
+          label.append(el("span", {}, field.label));
+          row.append(label, el("div", { class: "value", "data-field": field.id }));
+          rows.append(row);
+        }
+        panel.append(head, rows, el("p", { class: "reason", "data-reason": "" }));
+        byId("versions").append(panel);
+      }
+
+      function renderValue(container, value) {
+        const v = normalize(value);
+        container.replaceChildren();
+        if (v.tone) container.dataset.tone = v.tone; else delete container.dataset.tone;
+        if (v.items) {
+          const list = el("ol");
+          v.items.forEach((item, i) => {
+            const li = el("li", {});
+            li.append(el("span", { "data-item": "" }, item));
+            if (i === v.current) li.setAttribute("aria-current", "true");
+            list.append(li);
+          });
+          container.append(list);
+        } else {
+          container.append(el("span", { "data-text": "" }, v.text));
+        }
+        if (v.note) container.append(el("span", { class: "note" }, v.note));
+      }
+
+      let frame = 0, timer = null;
+      function render() {
+        const current = frames[frame], previous = frames[frame - 1];
+        byId("frame-action").textContent = current.action;
+        byId("frame-evidence").textContent = evidenceLabels[current.evidence] || current.evidence;
+        byId("frame-title").textContent = current.title;
+        byId("frame-description").textContent = current.description;
+        byId("frame-count").textContent = `Frame ${frame + 1} of ${frames.length}`;
+        progress.value = String(frame);
+        progress.setAttribute("aria-valuetext", `Frame ${frame + 1}: ${current.title}`);
+        byId("previous").disabled = frame === 0;
+        byId("next").disabled = frame === frames.length - 1;
+        for (const button of byId("steps").children) {
+          if (Number(button.dataset.frame) === frame) button.setAttribute("aria-current", "step");
+          else button.removeAttribute("aria-current");
+        }
+        for (const version of versions) {
+          const panel = simulator.querySelector(`[data-version="${version.id}"]`);
+          const state = current.states[version.id];
+          for (const field of fields) {
+            const row = panel.querySelector(`[data-row="${field.id}"]`);
+            renderValue(row.querySelector("[data-field]"), state[field.id]);
+            const changed = previous && content(previous.states[version.id][field.id]) !== content(state[field.id]);
+            row.querySelector(".changed")?.remove();
+            if (changed) row.querySelector(".label").append(el("span", { class: "changed" }, "Changed"));
+            row.dataset.changed = String(Boolean(changed));
+          }
+          panel.querySelector("[data-reason]").textContent = state.reason;
+        }
+        simulator.dataset.frame = String(frame);
+      }
+      function pause() {
+        if (timer !== null) clearInterval(timer);
+        timer = null;
+        byId("play").textContent = "Play";
+        byId("play").setAttribute("aria-pressed", "false");
+      }
+      function goTo(index) {
+        pause();
+        frame = Math.max(0, Math.min(frames.length - 1, index));
+        render();
+      }
+      function togglePlay() {
+        if (timer !== null) { pause(); return; }
+        if (frame === frames.length - 1) { frame = 0; render(); }
+        byId("play").textContent = "Pause";
+        byId("play").setAttribute("aria-pressed", "true");
+        timer = setInterval(() => {
+          frame = Math.min(frame + 1, frames.length - 1);
+          render();
+          if (frame === frames.length - 1) pause();
+        }, Number(simulator.dataset.interval) || 3600);
+      }
+      byId("previous").addEventListener("click", () => goTo(frame - 1));
+      byId("next").addEventListener("click", () => goTo(frame + 1));
+      byId("restart").addEventListener("click", () => goTo(0));
+      byId("play").addEventListener("click", togglePlay);
+      progress.addEventListener("input", () => goTo(Number(progress.value)));
+      simulator.addEventListener("keydown", (event) => {
+        if (event.target.closest("button, input, a")) return;
+        const moves = { ArrowRight: frame + 1, ArrowLeft: frame - 1, Home: 0, End: frames.length - 1 };
+        if (event.key in moves) { event.preventDefault(); goTo(moves[event.key]); }
+        else if (event.key === " ") { event.preventDefault(); togglePlay(); }
+      });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+      frames.forEach((current, index) => {
+        const item = el("li", { "data-transcript-frame": index });
+        item.append(el("h3", {}, `${current.action}: ${current.title}`), el("p", {}, `${current.description} Evidence: ${evidenceLabels[current.evidence] || current.evidence}.`));
+        for (const version of versions) {
+          const state = current.states[version.id];
+          item.append(el("p", {}, `${version.title}: ${state.reason}`));
+          const list = el("ul");
+          for (const field of fields) list.append(el("li", {}, `${field.label}: ${plain(state[field.id])}`));
+          item.append(list);
+        }
+        byId("transcript-frames").append(item);
+      });
+      addEventListener("beforeprint", () => { byId("transcript").open = true; });
+
+      const requested = Number(new URLSearchParams(location.hash.slice(1)).get("frame"));
+      frame = Number.isInteger(requested) && requested >= 1 && requested <= frames.length ? requested - 1 : 0;
+      render();
+      simulator.dataset.ready = "true";
+    })();
+  </script>
+</body>
+</html>

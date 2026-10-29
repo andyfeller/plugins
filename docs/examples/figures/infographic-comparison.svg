@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="530" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" role="img" aria-label="With the same malformed input, writing before validation destroys saved preferences. Validating first rejects the edit and preserves the file." data-figure="infographic-comparison"><style>.background { fill: #0d1117; }
+    .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.5; }
+    .node { fill: #161b22; stroke: #79c0ff; stroke-width: 1.5; }
+    .title { fill: #e6edf3; font: 700 30px system-ui, sans-serif; }
+    .label { fill: #e6edf3; font: 650 22px system-ui, sans-serif; }
+    .body { fill: #e6edf3; font: 20px system-ui, sans-serif; }
+    .detail { fill: #b1bac4; font: 19px system-ui, sans-serif; }
+    .kicker { fill: #79c0ff; font: 700 16px system-ui, sans-serif; letter-spacing: 1.5px; }
+    .mono { fill: #e6edf3; font: 18px Menlo, monospace; }
+    .small-mono { fill: #b1bac4; font: 17px Menlo, monospace; }
+    .good { fill: #8ee0a4; font: 650 20px system-ui, sans-serif; }
+    .warn { fill: #f2cc60; font: 650 20px system-ui, sans-serif; }
+    .edge { fill: none; stroke: #79c0ff; stroke-width: 2; }
+    .arrow { fill: #79c0ff; }
+    .rule { stroke: #30363d; stroke-width: 1.5; }</style><rect x="0" y="0" width="960" height="530" fill="#0d1117"/>
+          <rect class="background" width="960" height="530"/>
+          <text class="kicker" x="36" y="40">BEFORE AND AFTER / FICTIONAL EXAMPLE</text>
+          <text class="title" x="36" y="84">A rejected edit should not erase preferences.</text>
+          <rect class="panel" x="36" y="120" width="432" height="320" rx="12"/>
+          <rect class="panel" x="492" y="120" width="432" height="320" rx="12"/>
+          <g data-region="36 120 432 320">
+            <text class="label" x="60" y="161">Before / write, then validate</text>
+            <text class="detail" x="60" y="202">Input: malformed settings text</text>
+            <text class="body" x="60" y="251">1. Replace the saved file</text>
+            <text class="body" x="60" y="290">2. Parsing fails; show an error</text>
+            <text class="warn" x="60" y="351">The edit fails, but the file changed.</text>
+            <text class="detail" x="60" y="390">Restart reads the broken file.</text>
+          </g>
+          <g data-region="492 120 432 320">
+            <text class="label" x="516" y="161">After / validate, then write</text>
+            <text class="detail" x="516" y="202">Input: malformed settings text</text>
+            <text class="body" x="516" y="251">1. Parsing fails; show an error</text>
+            <text class="body" x="516" y="290">2. Skip replacing the saved file</text>
+            <text class="good" x="516" y="351">The last valid settings survive.</text>
+            <text class="detail" x="516" y="390">Restart reads the original file.</text>
+          </g>
+          <text class="detail" x="36" y="488">Same input. Different write order. Different recovery outcome.</text>
+        </svg>

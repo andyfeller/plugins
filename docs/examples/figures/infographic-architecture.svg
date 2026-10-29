@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-label="A settings edit passes through parsing and validation. Only valid input reaches the saved file; invalid input returns an error." data-figure="infographic-architecture"><style>.background { fill: #0d1117; }
+    .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.5; }
+    .node { fill: #161b22; stroke: #79c0ff; stroke-width: 1.5; }
+    .title { fill: #e6edf3; font: 700 30px system-ui, sans-serif; }
+    .label { fill: #e6edf3; font: 650 22px system-ui, sans-serif; }
+    .body { fill: #e6edf3; font: 20px system-ui, sans-serif; }
+    .detail { fill: #b1bac4; font: 19px system-ui, sans-serif; }
+    .kicker { fill: #79c0ff; font: 700 16px system-ui, sans-serif; letter-spacing: 1.5px; }
+    .mono { fill: #e6edf3; font: 18px Menlo, monospace; }
+    .small-mono { fill: #b1bac4; font: 17px Menlo, monospace; }
+    .good { fill: #8ee0a4; font: 650 20px system-ui, sans-serif; }
+    .warn { fill: #f2cc60; font: 650 20px system-ui, sans-serif; }
+    .edge { fill: none; stroke: #79c0ff; stroke-width: 2; }
+    .arrow { fill: #79c0ff; }
+    .rule { stroke: #30363d; stroke-width: 1.5; }</style><rect x="0" y="0" width="960" height="500" fill="#0d1117"/>
+          <defs><marker id="architecture-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+          <rect class="background" width="960" height="500"/>
+          <text class="kicker" x="36" y="40">ARCHITECTURE / FICTIONAL EXAMPLE</text>
+          <text class="title" x="36" y="84">Only valid edits reach saved settings.</text>
+          <path class="edge" d="M286 232 H344" marker-end="url(#architecture-arrow)"/>
+          <path class="edge" d="M614 232 H672" marker-end="url(#architecture-arrow)"/>
+          <path class="edge" d="M480 292 V350 H160 V292" marker-end="url(#architecture-arrow)"/>
+          <g data-region="36 172 250 120">
+            <rect class="node" x="36" y="172" width="250" height="120" rx="10"/>
+            <text class="label" x="58" y="212">Settings editor</text>
+            <text class="detail" x="58" y="247">Submit an edit</text>
+            <text class="detail" x="58" y="273">Show save errors</text>
+          </g>
+          <g data-region="346 172 268 120">
+            <rect class="node" x="346" y="172" width="268" height="120" rx="10"/>
+            <text class="label" x="368" y="212">Parse and validate</text>
+            <text class="detail" x="368" y="247">Check the new value</text>
+            <text class="detail" x="368" y="273">before writing</text>
+          </g>
+          <g data-region="674 172 250 120">
+            <rect class="node" x="674" y="172" width="250" height="120" rx="10"/>
+            <text class="label" x="696" y="212">Saved file</text>
+            <text class="detail" x="696" y="247">Replace only after</text>
+            <text class="detail" x="696" y="273">validation succeeds</text>
+          </g>
+          <text class="detail" x="650" y="148">Valid</text>
+          <text class="detail" x="266" y="385">Invalid: return an error; do not write</text>
+          <path class="rule" d="M36 420 H924"/>
+          <text class="good" x="36" y="458">The last valid settings survive a rejected edit.</text>
+        </svg>

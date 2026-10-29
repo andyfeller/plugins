@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="660" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" role="img" aria-label="The same captured diff goes to Grok, OpenAI, and Gemini independently. Their findings are consolidated into a report and the human retains approval." data-figure="review-workflow"><style>.background { fill: #0d1117; }
+    .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.5; }
+    .node { fill: #161b22; stroke: #79c0ff; stroke-width: 1.5; }
+    .title { fill: #e6edf3; font: 700 30px system-ui, sans-serif; }
+    .label { fill: #e6edf3; font: 650 22px system-ui, sans-serif; }
+    .body { fill: #e6edf3; font: 20px system-ui, sans-serif; }
+    .detail { fill: #b1bac4; font: 19px system-ui, sans-serif; }
+    .kicker { fill: #79c0ff; font: 700 16px system-ui, sans-serif; letter-spacing: 1.5px; }
+    .mono { fill: #e6edf3; font: 18px Menlo, monospace; }
+    .small-mono { fill: #b1bac4; font: 17px Menlo, monospace; }
+    .good { fill: #8ee0a4; font: 650 20px system-ui, sans-serif; }
+    .warn { fill: #f2cc60; font: 650 20px system-ui, sans-serif; }
+    .edge { fill: none; stroke: #79c0ff; stroke-width: 2; }
+    .arrow { fill: #79c0ff; }
+    .rule { stroke: #30363d; stroke-width: 1.5; }</style><rect x="0" y="0" width="960" height="660" fill="#0d1117"/>
+          <defs><marker id="review-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+          <rect class="background" width="960" height="660"/>
+          <text class="kicker" x="36" y="40">PERSONAL REVIEW / WORKFLOW ILLUSTRATION</text>
+          <text class="title" x="36" y="84">Three perspectives are not three proofs.</text>
+          <path class="edge" d="M220 271 H248 V188 H276" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M248 271 H276" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M248 271 V354 H276" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M468 188 H496 V271 H524" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M468 271 H524" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M468 354 H496 V271"/>
+          <path class="edge" d="M720 271 H772" marker-end="url(#review-arrow)"/>
+          <g data-region="36 216 184 110">
+            <rect class="node" x="36" y="216" width="184" height="110" rx="10"/>
+            <text class="label" x="56" y="257">Captured diff</text>
+            <text class="detail" x="56" y="291">Same scope</text>
+          </g>
+          <g data-region="278 155 190 66">
+            <rect class="panel" x="278" y="155" width="190" height="66" rx="10"/>
+            <text class="label" x="300" y="196">Grok review</text>
+          </g>
+          <g data-region="278 238 190 66">
+            <rect class="panel" x="278" y="238" width="190" height="66" rx="10"/>
+            <text class="label" x="300" y="279">OpenAI review</text>
+          </g>
+          <g data-region="278 321 190 66">
+            <rect class="panel" x="278" y="321" width="190" height="66" rx="10"/>
+            <text class="label" x="300" y="362">Gemini review</text>
+          </g>
+          <g data-region="526 216 194 110">
+            <rect class="node" x="526" y="216" width="194" height="110" rx="10"/>
+            <text class="label" x="546" y="257">One report</text>
+            <text class="detail" x="546" y="291">Merge duplicates</text>
+          </g>
+          <g data-region="774 216 150 110">
+            <rect class="node" x="774" y="216" width="150" height="110" rx="10"/>
+            <text class="label" x="794" y="257">You decide</text>
+            <text class="detail" x="794" y="291">No auto-post</text>
+          </g>
+          <rect class="panel" x="36" y="432" width="888" height="146" rx="10"/>
+          <g data-region="36 432 888 146">
+            <text class="label" x="60" y="471">Each finding explains the consequence and the evidence.</text>
+            <text class="body" x="60" y="510">Stable ID / severity / location / reproduction or inference / next action</text>
+            <text class="detail" x="60" y="549">Agreement is corroboration, not proof. Keep uncertainty visible.</text>
+          </g>
+          <text class="detail" x="36" y="622">You build, test, and review in parallel. Approval and publication remain yours.</text>
+        </svg>

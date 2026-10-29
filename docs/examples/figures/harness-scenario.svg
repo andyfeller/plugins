@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="1040" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1040" role="img" aria-label="A fictional malformed-input run card separates purpose, preconditions, numbered actions, expected visible behavior, failure signature, durable checks, and recovery." data-figure="harness-scenario"><style>.background { fill: #0d1117; }
+    .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.5; }
+    .node { fill: #161b22; stroke: #79c0ff; stroke-width: 1.5; }
+    .title { fill: #e6edf3; font: 700 30px system-ui, sans-serif; }
+    .label { fill: #e6edf3; font: 650 22px system-ui, sans-serif; }
+    .body { fill: #e6edf3; font: 20px system-ui, sans-serif; }
+    .detail { fill: #b1bac4; font: 19px system-ui, sans-serif; }
+    .kicker { fill: #79c0ff; font: 700 16px system-ui, sans-serif; letter-spacing: 1.5px; }
+    .mono { fill: #e6edf3; font: 18px Menlo, monospace; }
+    .small-mono { fill: #b1bac4; font: 17px Menlo, monospace; }
+    .good { fill: #8ee0a4; font: 650 20px system-ui, sans-serif; }
+    .warn { fill: #f2cc60; font: 650 20px system-ui, sans-serif; }
+    .edge { fill: none; stroke: #79c0ff; stroke-width: 2; }
+    .arrow { fill: #79c0ff; }
+    .rule { stroke: #30363d; stroke-width: 1.5; }</style><rect x="0" y="0" width="960" height="1040" fill="#0d1117"/>
+          <rect class="background" width="960" height="1040"/>
+          <text class="kicker" x="36" y="40">SCENARIO CARD / ILLUSTRATIVE OUTPUT</text>
+          <rect class="panel" x="36" y="66" width="888" height="930" rx="12"/>
+          <g data-region="36 66 888 930">
+            <text class="mono" x="60" y="106">02-invalid-input</text>
+            <text class="mono" x="60" y="136">Rejected edits preserve saved settings</text>
+            <text class="label" x="60" y="190">Purpose</text>
+            <text class="mono" x="84" y="222">Prove malformed input cannot replace valid preferences.</text>
+            <text class="label" x="60" y="276">Preconditions</text>
+            <text class="mono" x="84" y="308">Fresh isolated home; saved preferences match the fixture.</text>
+            <text class="label" x="60" y="362">Actions</text>
+            <text class="mono" x="84" y="394">1. Open the settings editor.</text>
+            <text class="mono" x="84" y="437">2. Replace its text with the following and attempt to save:</text>
+            <text class="mono" x="116" y="468">{"theme":</text>
+            <text class="mono" x="84" y="511">3. Observe the error.</text>
+            <text class="mono" x="84" y="542">4. Exit the application.</text>
+            <text class="label" x="60" y="590">Expected visible behavior</text>
+            <text class="mono" x="84" y="622">An error explains that the edit was not saved.</text>
+            <text class="label" x="60" y="676">Failure signature</text>
+            <text class="mono" x="84" y="708">No visible error, or the saved preferences file changes.</text>
+            <text class="label" x="60" y="762">Durable verification</text>
+            <text class="mono" x="84" y="794">./run-scenario.sh verify 02-invalid-input</text>
+            <text class="small-mono" x="84" y="823">Compare the saved file with the original fixture.</text>
+            <text class="label" x="60" y="877">Workspace and recovery</text>
+            <text class="mono" x="84" y="909">.work/runs/02-invalid-input/runtime</text>
+            <text class="mono" x="84" y="941">Cleanup: ./run-scenario.sh clean --run</text>
+            <text class="small-mono" x="84" y="970">Ordinary cleanup preserves reusable builds.</text>
+          </g>
+        </svg>

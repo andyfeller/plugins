@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en" data-default-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What you can make with these plugins</title>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const valid = value => value === "light" || value === "dark";
+      const requested = new URLSearchParams(location.hash.slice(1)).get("theme");
+      let saved;
+      try { saved = localStorage.getItem("plugin-examples-theme"); } catch {}
+      root.dataset.theme = [requested, saved, root.dataset.defaultTheme].find(valid) || "light";
+      addEventListener("DOMContentLoaded", () => {
+        const button = document.getElementById("theme-toggle");
+        const label = () => { button.textContent = root.dataset.theme === "dark" ? "Use light theme" : "Use dark theme"; };
+        button.addEventListener("click", () => {
+          root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+          try { localStorage.setItem("plugin-examples-theme", root.dataset.theme); } catch {}
+          label();
+        });
+        label();
+      });
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0d1117);
+      --panel: light-dark(#f6f8fa, #161b22);
+      --line: light-dark(#d0d7de, #30363d);
+      --text: light-dark(#1f2328, #e6edf3);
+      --muted: light-dark(#59636e, #b1bac4);
+      --accent: light-dark(#0969da, #79c0ff);
+      --good: light-dark(#116329, #8ee0a4);
+      --warn: light-dark(#7d4e00, #f2cc60);
+      --figure-bg: var(--bg);
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    /* contrast: text muted accent good warn on bg panel; */
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, sans-serif; }
+    main { max-width: 1040px; margin: auto; padding: 40px 24px 64px; }
+    h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; max-width: 750px; margin: 20px 0; }
+    h2 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; }
+    p { margin: 10px 0; }
+    a { color: var(--accent); overflow-wrap: anywhere; }
+    nav { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 24px 0 32px; }
+    button { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .eyebrow, figcaption, footer { font-size: 14px; color: var(--muted); }
+    .eyebrow { letter-spacing: .08em; text-transform: uppercase; }
+    .intro { max-width: 780px; font-size: 20px; }
+    .notice { padding: 14px 18px; border-left: 3px solid var(--accent); background: var(--panel); }
+    section { margin: 48px 0; scroll-margin-top: 20px; }
+    figure { margin: 20px 0; }
+    .canvas { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+    svg { display: block; width: 100%; height: auto; min-width: 680px; }
+    figcaption { margin-top: 10px; }
+    footer { border-top: 1px solid var(--line); padding-top: 20px; }
+    /* figure-styles:start */
+    .background { fill: var(--bg); }
+    .panel { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+    .node { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+    .title { fill: var(--text); font: 700 30px system-ui, sans-serif; }
+    .label { fill: var(--text); font: 650 22px system-ui, sans-serif; }
+    .body { fill: var(--text); font: 20px system-ui, sans-serif; }
+    .detail { fill: var(--muted); font: 19px system-ui, sans-serif; }
+    .kicker { fill: var(--accent); font: 700 16px system-ui, sans-serif; letter-spacing: 1.5px; }
+    .mono { fill: var(--text); font: 18px Menlo, monospace; }
+    .small-mono { fill: var(--muted); font: 17px Menlo, monospace; }
+    .good { fill: var(--good); font: 650 20px system-ui, sans-serif; }
+    .warn { fill: var(--warn); font: 650 20px system-ui, sans-serif; }
+    .edge { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .arrow { fill: var(--accent); }
+    .rule { stroke: var(--line); stroke-width: 1.5; }
+    /* figure-styles:end */
+    @media (max-width: 600px) {
+      main { padding: 24px 16px; }
+      .intro { font-size: 18px; }
+      .canvas { border-radius: 6px; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      #theme-toggle, nav { display: none; }
+      svg { min-width: 0; }
+      figure { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <button id="theme-toggle" type="button">Use light theme</button>
+    <p class="eyebrow">GitHub Copilot CLI plugin examples</p>
+    <h1>Make a change easier to explain, test, and review.</h1>
+    <p class="intro">Choose the artifact that helps the next person: a picture of the behavior, a repeatable test, or a review grounded in evidence.</p>
+    <p class="notice">All scenarios on this page are fictional illustrations, not recordings, executed test results, or findings about a real repository.</p>
+    <p class="eyebrow">On narrow screens, scroll each figure horizontally to see the full illustration.</p>
+    <nav aria-label="Examples">
+      <a href="#architecture">Architecture</a>
+      <a href="#comparison">Before and after</a>
+      <a href="#journey">User journey</a>
+      <a href="simulation.html">Interactive simulation</a>
+      <a href="#commands">Harness commands</a>
+      <a href="#scenario">Scenario card</a>
+      <a href="#review">Review</a>
+    </nav>
+  </header>
+
+  <section id="architecture">
+    <p class="eyebrow">Infographic / architecture</p>
+    <h2>Show where the protection happens.</h2>
+    <p>Separate the editor, validation, and disk so a reader can trace which input is allowed to replace saved preferences.</p>
+    <figure>
+      <div class="canvas">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-label="A settings edit passes through parsing and validation. Only valid input reaches the saved file; invalid input returns an error." data-figure="infographic-architecture">
+          <defs><marker id="architecture-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+          <rect class="background" width="960" height="500"/>
+          <text class="kicker" x="36" y="40">ARCHITECTURE / FICTIONAL EXAMPLE</text>
+          <text class="title" x="36" y="84">Only valid edits reach saved settings.</text>
+          <path class="edge" d="M286 232 H344" marker-end="url(#architecture-arrow)"/>
+          <path class="edge" d="M614 232 H672" marker-end="url(#architecture-arrow)"/>
+          <path class="edge" d="M480 292 V350 H160 V292" marker-end="url(#architecture-arrow)"/>
+          <g data-region="36 172 250 120">
+            <rect class="node" x="36" y="172" width="250" height="120" rx="10"/>
+            <text class="label" x="58" y="212">Settings editor</text>
+            <text class="detail" x="58" y="247">Submit an edit</text>
+            <text class="detail" x="58" y="273">Show save errors</text>
+          </g>
+          <g data-region="346 172 268 120">
+            <rect class="node" x="346" y="172" width="268" height="120" rx="10"/>
+            <text class="label" x="368" y="212">Parse and validate</text>
+            <text class="detail" x="368" y="247">Check the new value</text>
+            <text class="detail" x="368" y="273">before writing</text>
+          </g>
+          <g data-region="674 172 250 120">
+            <rect class="node" x="674" y="172" width="250" height="120" rx="10"/>
+            <text class="label" x="696" y="212">Saved file</text>
+            <text class="detail" x="696" y="247">Replace only after</text>
+            <text class="detail" x="696" y="273">validation succeeds</text>
+          </g>
+          <text class="detail" x="650" y="148">Valid</text>
+          <text class="detail" x="266" y="385">Invalid: return an error; do not write</text>
+          <path class="rule" d="M36 420 H924"/>
+          <text class="good" x="36" y="458">The last valid settings survive a rejected edit.</text>
+        </svg>
+      </div>
+      <figcaption>Use an architecture view for components, boundaries, and data flow. This is a proposed teaching design, not an inspected implementation.</figcaption>
+    </figure>
+  </section>
+
+  <section id="comparison">
+    <p class="eyebrow">Infographic / before and after</p>
+    <h2>Keep the input fixed. Make the difference visible.</h2>
+    <figure>
+      <div class="canvas">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" role="img" aria-label="With the same malformed input, writing before validation destroys saved preferences. Validating first rejects the edit and preserves the file." data-figure="infographic-comparison">
+          <rect class="background" width="960" height="530"/>
+          <text class="kicker" x="36" y="40">BEFORE AND AFTER / FICTIONAL EXAMPLE</text>
+          <text class="title" x="36" y="84">A rejected edit should not erase preferences.</text>
+          <rect class="panel" x="36" y="120" width="432" height="320" rx="12"/>
+          <rect class="panel" x="492" y="120" width="432" height="320" rx="12"/>
+          <g data-region="36 120 432 320">
+            <text class="label" x="60" y="161">Before / write, then validate</text>
+            <text class="detail" x="60" y="202">Input: malformed settings text</text>
+            <text class="body" x="60" y="251">1. Replace the saved file</text>
+            <text class="body" x="60" y="290">2. Parsing fails; show an error</text>
+            <text class="warn" x="60" y="351">The edit fails, but the file changed.</text>
+            <text class="detail" x="60" y="390">Restart reads the broken file.</text>
+          </g>
+          <g data-region="492 120 432 320">
+            <text class="label" x="516" y="161">After / validate, then write</text>
+            <text class="detail" x="516" y="202">Input: malformed settings text</text>
+            <text class="body" x="516" y="251">1. Parsing fails; show an error</text>
+            <text class="body" x="516" y="290">2. Skip replacing the saved file</text>
+            <text class="good" x="516" y="351">The last valid settings survive.</text>
+            <text class="detail" x="516" y="390">Restart reads the original file.</text>
+          </g>
+          <text class="detail" x="36" y="488">Same input. Different write order. Different recovery outcome.</text>
+        </svg>
+      </div>
+      <figcaption>A matched comparison explains the user-visible consequence, not just which function moved.</figcaption>
+    </figure>
+  </section>
+
+  <section id="journey">
+    <p class="eyebrow">Infographic / user journey</p>
+    <h2>Connect each action to something observable.</h2>
+    <figure>
+      <div class="canvas">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="A tester opens isolated settings, submits malformed text, checks the error, and restarts. A missing error or changed saved file reveals the regression." data-figure="infographic-journey">
+          <defs><marker id="journey-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+          <rect class="background" width="960" height="560"/>
+          <text class="kicker" x="36" y="40">USER JOURNEY / FICTIONAL EXAMPLE</text>
+          <text class="title" x="36" y="84">Test rejection, then test recovery.</text>
+          <path class="edge" d="M250 245 H268" marker-end="url(#journey-arrow)"/>
+          <path class="edge" d="M474 245 H492" marker-end="url(#journey-arrow)"/>
+          <path class="edge" d="M698 245 H716" marker-end="url(#journey-arrow)"/>
+          <g data-region="36 138 214 215">
+            <rect class="panel" x="36" y="138" width="214" height="215" rx="10"/>
+            <text class="kicker" x="56" y="173">01 / SET UP</text>
+            <text class="label" x="56" y="214">Open settings</text>
+            <text class="detail" x="56" y="255">Use an isolated</text>
+            <text class="detail" x="56" y="282">home with known</text>
+            <text class="detail" x="56" y="309">saved preferences.</text>
+          </g>
+          <g data-region="274 138 200 215">
+            <rect class="panel" x="274" y="138" width="200" height="215" rx="10"/>
+            <text class="kicker" x="294" y="173">02 / ACT</text>
+            <text class="label" x="294" y="214">Submit an edit</text>
+            <text class="detail" x="294" y="255">Enter malformed</text>
+            <text class="detail" x="294" y="282">JSON and attempt</text>
+            <text class="detail" x="294" y="309">to save it.</text>
+          </g>
+          <g data-region="498 138 200 215">
+            <rect class="panel" x="498" y="138" width="200" height="215" rx="10"/>
+            <text class="kicker" x="518" y="173">03 / OBSERVE</text>
+            <text class="label" x="518" y="214">Read the error</text>
+            <text class="detail" x="518" y="255">The app explains</text>
+            <text class="detail" x="518" y="282">that the edit</text>
+            <text class="detail" x="518" y="309">was not saved.</text>
+          </g>
+          <g data-region="722 138 202 215">
+            <rect class="panel" x="722" y="138" width="202" height="215" rx="10"/>
+            <text class="kicker" x="742" y="173">04 / RECOVER</text>
+            <text class="label" x="742" y="214">Restart</text>
+            <text class="detail" x="742" y="255">Original settings</text>
+            <text class="detail" x="742" y="282">still load; compare</text>
+            <text class="detail" x="742" y="309">the saved file.</text>
+          </g>
+          <text class="good" x="36" y="409">Expected: visible rejection and unchanged saved preferences.</text>
+          <text class="warn" x="36" y="451">Failure: silent rejection, changed file, or lost settings after restart.</text>
+          <text class="detail" x="36" y="511">Human checks the message. A probe checks the file.</text>
+        </svg>
+      </div>
+      <figcaption>Separate actions, observations, and recovery. Pair visible checks with durable evidence.</figcaption>
+    </figure>
+    <p>When order itself is the story, <a href="simulation.html">open the interactive lost-update simulation</a> and step through the same requests in two versions.</p>
+  </section>
+
+  <section id="commands">
+    <p class="eyebrow">Manual test harness / terminal mockup</p>
+    <h2>A small command interface, from setup to cleanup.</h2>
+    <figure>
+      <div class="canvas">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 650" role="img" aria-label="Illustrative terminal walkthrough: list scenarios, read steps, confirm a run, verify the saved file, and preview cleanup. No harness was executed." data-figure="harness-commands">
+          <rect class="background" width="960" height="650"/>
+          <text class="kicker" x="36" y="40">MANUAL TEST HARNESS / ILLUSTRATIVE OUTPUT</text>
+          <text class="title" x="36" y="84">Give the tester a repeatable path.</text>
+          <rect class="panel" x="36" y="116" width="888" height="450" rx="12"/>
+          <g data-region="36 116 888 450">
+            <text class="mono" x="60" y="155">$ ./run-scenario.sh list</text>
+            <text class="small-mono" x="60" y="188">01-valid-update  02-invalid-input  03-restart</text>
+            <text class="mono" x="60" y="237">$ ./run-scenario.sh steps 02-invalid-input</text>
+            <text class="small-mono" x="60" y="270">Read the full card before starting. No files created.</text>
+            <text class="mono" x="60" y="319">$ ./run-scenario.sh run 02-invalid-input</text>
+            <text class="small-mono" x="60" y="352">[Full scenario card printed here]</text>
+            <text class="small-mono" x="60" y="381">Press Enter to launch; type anything to cancel</text>
+            <text class="mono" x="60" y="430">$ ./run-scenario.sh verify 02-invalid-input</text>
+            <text class="small-mono" x="60" y="463">PASS: saved preferences match the original fixture</text>
+            <text class="mono" x="60" y="512">$ ./run-scenario.sh clean</text>
+            <text class="small-mono" x="60" y="545">Preview only. Use clean --run to remove generated runs.</text>
+          </g>
+          <text class="detail" x="36" y="610">Sample transcript, not a test result. Builds survive ordinary cleanup.</text>
+        </svg>
+      </div>
+      <figcaption>These are generated-harness commands, not commands installed by the plugin. Exact scenarios and evidence depend on the change under test.</figcaption>
+    </figure>
+  </section>
+
+  <section id="scenario">
+    <p class="eyebrow">Manual test harness / scenario card mockup</p>
+    <h2>Know the action, the expected result, and the failure.</h2>
+    <figure>
+      <div class="canvas">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1040" role="img" aria-label="A fictional malformed-input run card separates purpose, preconditions, numbered actions, expected visible behavior, failure signature, durable checks, and recovery." data-figure="harness-scenario">
+          <rect class="background" width="960" height="1040"/>
+          <text class="kicker" x="36" y="40">SCENARIO CARD / ILLUSTRATIVE OUTPUT</text>
+          <rect class="panel" x="36" y="66" width="888" height="930" rx="12"/>
+          <g data-region="36 66 888 930">
+            <text class="mono" x="60" y="106">02-invalid-input</text>
+            <text class="mono" x="60" y="136">Rejected edits preserve saved settings</text>
+            <text class="label" x="60" y="190">Purpose</text>
+            <text class="mono" x="84" y="222">Prove malformed input cannot replace valid preferences.</text>
+            <text class="label" x="60" y="276">Preconditions</text>
+            <text class="mono" x="84" y="308">Fresh isolated home; saved preferences match the fixture.</text>
+            <text class="label" x="60" y="362">Actions</text>
+            <text class="mono" x="84" y="394">1. Open the settings editor.</text>
+            <text class="mono" x="84" y="437">2. Replace its text with the following and attempt to save:</text>
+            <text class="mono" x="116" y="468">{"theme":</text>
+            <text class="mono" x="84" y="511">3. Observe the error.</text>
+            <text class="mono" x="84" y="542">4. Exit the application.</text>
+            <text class="label" x="60" y="590">Expected visible behavior</text>
+            <text class="mono" x="84" y="622">An error explains that the edit was not saved.</text>
+            <text class="label" x="60" y="676">Failure signature</text>
+            <text class="mono" x="84" y="708">No visible error, or the saved preferences file changes.</text>
+            <text class="label" x="60" y="762">Durable verification</text>
+            <text class="mono" x="84" y="794">./run-scenario.sh verify 02-invalid-input</text>
+            <text class="small-mono" x="84" y="823">Compare the saved file with the original fixture.</text>
+            <text class="label" x="60" y="877">Workspace and recovery</text>
+            <text class="mono" x="84" y="909">.work/runs/02-invalid-input/runtime</text>
+            <text class="mono" x="84" y="941">Cleanup: ./run-scenario.sh clean --run</text>
+            <text class="small-mono" x="84" y="970">Ordinary cleanup preserves reusable builds.</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>A card is readable without color. Numbered actions keep the exact input separate from the observation and exit steps.</figcaption>
+    </figure>
+  </section>
+
+  <section id="review">
+    <p class="eyebrow">Personal review / workflow illustration</p>
+    <h2>Independent perspectives. One evidence-backed report.</h2>
+    <figure>
+      <div class="canvas">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" role="img" aria-label="The same captured diff goes to Grok, OpenAI, and Gemini independently. Their findings are consolidated into a report and the human retains approval." data-figure="review-workflow">
+          <defs><marker id="review-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+          <rect class="background" width="960" height="660"/>
+          <text class="kicker" x="36" y="40">PERSONAL REVIEW / WORKFLOW ILLUSTRATION</text>
+          <text class="title" x="36" y="84">Three perspectives are not three proofs.</text>
+          <path class="edge" d="M220 271 H248 V188 H276" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M248 271 H276" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M248 271 V354 H276" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M468 188 H496 V271 H524" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M468 271 H524" marker-end="url(#review-arrow)"/>
+          <path class="edge" d="M468 354 H496 V271"/>
+          <path class="edge" d="M720 271 H772" marker-end="url(#review-arrow)"/>
+          <g data-region="36 216 184 110">
+            <rect class="node" x="36" y="216" width="184" height="110" rx="10"/>
+            <text class="label" x="56" y="257">Captured diff</text>
+            <text class="detail" x="56" y="291">Same scope</text>
+          </g>
+          <g data-region="278 155 190 66">
+            <rect class="panel" x="278" y="155" width="190" height="66" rx="10"/>
+            <text class="label" x="300" y="196">Grok review</text>
+          </g>
+          <g data-region="278 238 190 66">
+            <rect class="panel" x="278" y="238" width="190" height="66" rx="10"/>
+            <text class="label" x="300" y="279">OpenAI review</text>
+          </g>
+          <g data-region="278 321 190 66">
+            <rect class="panel" x="278" y="321" width="190" height="66" rx="10"/>
+            <text class="label" x="300" y="362">Gemini review</text>
+          </g>
+          <g data-region="526 216 194 110">
+            <rect class="node" x="526" y="216" width="194" height="110" rx="10"/>
+            <text class="label" x="546" y="257">One report</text>
+            <text class="detail" x="546" y="291">Merge duplicates</text>
+          </g>
+          <g data-region="774 216 150 110">
+            <rect class="node" x="774" y="216" width="150" height="110" rx="10"/>
+            <text class="label" x="794" y="257">You decide</text>
+            <text class="detail" x="794" y="291">No auto-post</text>
+          </g>
+          <rect class="panel" x="36" y="432" width="888" height="146" rx="10"/>
+          <g data-region="36 432 888 146">
+            <text class="label" x="60" y="471">Each finding explains the consequence and the evidence.</text>
+            <text class="body" x="60" y="510">Stable ID / severity / location / reproduction or inference / next action</text>
+            <text class="detail" x="60" y="549">Agreement is corroboration, not proof. Keep uncertainty visible.</text>
+          </g>
+          <text class="detail" x="36" y="622">You build, test, and review in parallel. Approval and publication remain yours.</text>
+        </svg>
+      </div>
+      <figcaption>This illustrates the source-defined workflow. No review agents were launched to create this example.</figcaption>
+    </figure>
+  </section>
+
+  <footer>
+    <p><strong>Sources:</strong> <a href="../../plugins/infographic/skills/infographic/SKILL.md">infographic instructions</a>, <a href="../../plugins/manual-test-harness/skills/manual-test-harness/SKILL.md">manual-test-harness instructions</a>, and <a href="../../plugins/review-personal/skills/review-personal/SKILL.md">review-personal instructions</a>.</p>
+    <p><strong>Source snapshot:</strong> andyfeller/plugins, revision 06c94e8, October 29, 2026. Examples added separately from the plugin instructions.</p>
+    <p><strong>Evidence limits:</strong> Plugin capabilities are source-confirmed. Settings behavior, terminal output, and review scenarios are fictional teaching examples. They do not establish product behavior.</p>
+    <p><strong>Artifact status:</strong> Local documentation sources and exports. Nothing uploaded or posted.</p>
+  </footer>
+</main>
+</body>
+</html>
