@@ -21,6 +21,8 @@ Earlier harnesses fell into a few recurring shapes. Match the task to the closes
 - `--runtime`, `--build`, and `--copilot` where useful.
 - A zero-argument `launch` subcommand for starting the development build from
   the harness directory without scenario fixtures.
+- Shared automatic dependency preparation for `run` and `launch`, using
+  reproducible installs in reusable harness-owned environments.
 - Exact operator cards rather than broad prose.
 - Separate card sections with ordered action steps.
 - Deterministic mocks and probes.
@@ -35,4 +37,7 @@ Earlier harnesses fell into a few recurring shapes. Match the task to the closes
 - Broad process termination by name.
 - Duplicate scenario instructions in README, notes, and shell `case` blocks.
 - Assuming an existing build is fresh without an explicit rebuild path.
+- Asking the tester to install project or helper packages manually.
+- Checking only that a dependency directory exists, or installing packages
+  globally or into the user's source checkout.
 - Treating missing environmental evidence as a product pass.

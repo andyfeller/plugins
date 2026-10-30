@@ -18,7 +18,7 @@
     {
       "name": "manual-test-harness",
       "description": "Create safe, isolated manual testing harnesses for pull requests.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./plugins/manual-test-harness"
     },
     {

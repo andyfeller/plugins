@@ -154,7 +154,16 @@ Before finishing, confirm:
       fixtures.
 - [ ] Generated state is under a resolved `.work/`.
 - [ ] Read-only commands are actually read-only.
+- [ ] `run` and `launch` install required project and helper dependencies
+      automatically after confirmation, without manual package-install steps.
+- [ ] Installs honor declared toolchains and lockfiles, stay in owned
+      environments, and never modify the user's checkout or global packages.
+- [ ] Compatible dependencies are reused; missing packages or changed
+      dependency inputs invalidate reuse.
+- [ ] Setup failures stop dependent processes with nonzero exits and actionable,
+      credential-safe diagnostics.
 - [ ] Cleanup is dry-run by default.
+- [ ] Ordinary cleanup preserves reusable dependency environments and builds.
 - [ ] Recursive deletion targets one known harness directory.
 - [ ] Only harness-owned PIDs are stopped.
 - [ ] Global files are backed up and restored.
@@ -165,7 +174,8 @@ Before finishing, confirm:
 
 - [ ] Quick start is the first operational section.
 - [ ] Scenario matrix states what each case proves.
-- [ ] Requirements name platform and external dependencies.
+- [ ] Requirements distinguish host/authentication prerequisites from
+      automatically installed dependencies and disclose first-run downloads.
 - [ ] Manual observations are explicit.
 - [ ] Every run card has separate sections and ordered action steps.
 - [ ] Durable verification is explained.

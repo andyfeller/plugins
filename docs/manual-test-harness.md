@@ -50,6 +50,12 @@ Run these from the generated harness directory, not this plugin repository:
 
 Use `--build` when a fresh build is needed, `--runtime <path>` to select a checkout, and `--copilot` for an installed-version comparison when that comparison is meaningful. Product arguments go after `--`. Non-interactive launches require an explicit opt-in such as `--yes`; redirected input does not bypass confirmation.
 
+## Dependency setup is automatic
+
+`run` and `launch` install missing or stale project and helper dependencies after confirmation, before building or starting dependent processes. The runner uses the repository's declared package manager and lockfiles, keeps installations in harness-owned environments beneath `.work/builds/`, and reuses compatible dependencies on later runs. You should not need to run package-install commands separately or change your source checkout.
+
+The launch summary discloses downloads and builds. Cancellation and read-only commands never install packages. Installation failures stop execution with a clear error and a runner command to retry. Requirements distinguish packages the harness installs from host tools, authentication, and private-registry access you must provide; global installation or privileged setup requires explicit approval.
+
 ## A scenario card tells the tester what matters
 
 ![Illustrative scenario card with purpose, preconditions, four numbered actions, expected visible behavior, a failure signature, durable verification, and recovery information.](examples/figures/harness-scenario.png)
@@ -58,7 +64,7 @@ The expected result and failure signature must differ: "the application opens" i
 
 ## Safety and limits
 
-The plugin checks source freshness before deriving scenarios. Runs use copied fixtures and isolated application state beneath `.work/`, not your real settings. Cleanup previews its targets, and ordinary cleanup preserves reusable builds.
+The plugin checks source freshness before deriving scenarios. Runs use copied fixtures and isolated application state beneath `.work/`, not your real settings. Cleanup previews its targets, and ordinary cleanup preserves reusable builds and dependency environments.
 
 The harness is not a substitute for unit or end-to-end tests, and a plumbing check is not a passed product scenario. Platform dependencies, credentials, privileged setup, and any unavoidable manual checks must be documented. Machine-global changes need explicit approval and backup/restore behavior.
 

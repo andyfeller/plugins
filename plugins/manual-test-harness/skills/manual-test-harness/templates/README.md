@@ -18,6 +18,11 @@ cd ~/Documents/testing/<harness>
 Interactive runs print a sectioned scenario card with numbered action steps,
 then wait for Enter before any helper process or product starts.
 
+After confirmation, `run` and `launch` automatically install missing or stale
+project and harness dependencies before building or launching. No separate
+package-install command is needed. The launch summary identifies planned
+downloads and builds; cancellation performs neither.
+
 `launch` starts the selected development build without a scenario or required
 options, so it can be run directly from this harness directory instead of
 changing to the source checkout. It uses fresh scenario-free isolated state
@@ -32,9 +37,19 @@ one when missing; use `launch --build` to force a fresh build.
 
 ## Requirements
 
-- <checkout/build requirement>
+- <source checkout requirement>
 - <platform requirement>
-- <external dependency, if any>
+- <host runtime, package manager, or system prerequisite that cannot be
+  bootstrapped locally, if any>
+- <authentication or private-registry access requirement, if any; never include
+  credential values>
+
+The runner installs <project/helper packages> using <declared package manager
+and reproducible install command>. Dependencies live in <owned environment
+beneath .work/builds/> and are reused while manifests, lockfiles, toolchain,
+and platform remain compatible. The first run requires <network access or
+offline package source>. On installation failure, the runner stops before
+launch; fix the reported access or host prerequisite and rerun the same command.
 
 Use `--runtime /path/to/checkout` to select another checkout. Use `--copilot`
 only when an installed-version baseline is meaningful.
@@ -54,10 +69,14 @@ unavoidable visual or interaction judgment>.
   `.work/runs/launch/`; they never run in the authored harness directory.
 - Real user settings and project files are not modified.
 - Read-only commands do not mutate machine or harness state.
+- Dependency installation never changes the source checkout or global packages.
+- Read-only commands never install or download dependencies. If `verify` needs
+  an environment that has not been prepared, it exits nonzero with the runner
+  command needed to prepare it.
 - `clean` previews its target.
 - `clean --run` removes generated runs, including scenario-free launch state,
-  preserves reusable builds, and restores any explicitly documented global
-  files.
+  preserves reusable builds and dependency environments, and restores any
+  explicitly documented global files.
 
 ```bash
 ./run-scenario.sh clean

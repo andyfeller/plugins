@@ -10,9 +10,9 @@ Create or update a working manual test harness that makes a pull request's
 behavior easy to exercise, hard to misinterpret, and safe to clean up.
 
 The harness is a small test system, not merely a document. Automate setup,
-isolation, evidence collection, verification, and cleanup. Leave only the
-judgment that genuinely requires a human - usually visual appearance, terminal
-interaction, timing, or usability.
+dependency installation, isolation, evidence collection, verification, and
+cleanup. Leave only the judgment that genuinely requires a human - usually
+visual appearance, terminal interaction, timing, or usability.
 
 Invoking this skill is the request to implement the harness. Do not stop at a
 plan and do not ask about routine design choices. Ask only when a wrong
@@ -178,7 +178,9 @@ Requirements:
   result.
 - `launch` defaults to the development runtime, reuses a compatible existing
   build, and creates the build with the repository's normal build command when
-  none exists. `--build` forces a fresh build. Accept the same optional
+  none exists. Both `run` and `launch` automatically install missing or stale
+  dependencies before building or starting anything that needs them.
+  `--build` forces a fresh build. Accept the same optional
   `--runtime`, `--copilot`, `--yes`, and `-- <product args>` controls as `run`,
   but require none of them for the normal development launch.
 - Interactive `run` must print the complete run card and then block before
@@ -187,7 +189,9 @@ Requirements:
   to launch; type anything to cancel" rather than requiring a magic word.
 - Interactive `launch` must print a concise summary of the selected build,
   isolated state, working directory, and retained evidence, then use the same
-  deliberate confirmation gate as `run`.
+  deliberate confirmation gate as `run`. Both summaries must disclose planned
+  dependency installation, downloads, and builds. Perform that setup only after
+  confirmation or explicit `--yes`, before starting helpers or the product.
 - EOF, an explicit cancellation response, or an interrupt must cancel without
   launching anything and remove state created solely for that aborted run.
   Non-interactive callers must use a conspicuous opt-in such as `--yes`; never
@@ -213,6 +217,51 @@ Requirements:
 
 Add specialized commands such as `status`, `watch`, `release`, `explain`,
 `inject`, `server`, or `flat` only when they serve a real operator need.
+
+#### Bootstrap dependencies automatically
+
+The normal quick start must work without asking the tester to run a package
+manager, create a virtual environment, or install helper packages manually.
+An optional `setup` command may expose the same preparation, but `run` and
+`launch` must call it automatically when needed.
+
+- Inspect the selected checkout's manifests, lockfiles, runtime constraints,
+  package-manager configuration, and existing setup scripts. Use its declared
+  package manager and normal reproducible install command, including required
+  build-time dependencies. Honor lockfiles without rewriting them; do not
+  substitute a different package manager or resolve arbitrary latest versions.
+- Install harness-only dependencies for mocks, probes, and verification in a
+  harness-owned environment. Declare and pin them in authored dependency files,
+  with lockfiles where supported; do not rely on globally installed packages
+  or packages left over from the author's machine.
+- Keep installed dependencies and environments beneath `.work/builds/` so
+  ordinary cleanup preserves them. When source dependencies must be installed
+  beside the source, use a harness-owned build checkout there; do not install
+  into the user's source checkout or change its manifests and lockfiles.
+- Share preparation between `run` and `launch`. Reuse compatible installations,
+  and reinstall when manifests, lockfiles, runtime or package-manager versions,
+  or platform requirements change. Check required packages and executables,
+  not just the existence of an environment directory or success marker.
+  Mark an installation reusable only after the install and checks succeed.
+- Prepare only what the selected execution path needs. A standalone existing
+  build or installed baseline must not trigger an unrelated source dependency
+  install. `verify` may use an environment prepared by `run`, but must not
+  silently install packages; if required dependencies are unavailable, exit
+  nonzero with the exact runner command that prepares them.
+- Distinguish automatic project/helper packages from host prerequisites such as
+  a supported runtime, package manager, compiler, or system library. Use a
+  repository-supported local bootstrap when available. Otherwise, report the
+  missing prerequisite and actionable recovery before installing anything.
+  Never use `sudo`, global package installation, or host configuration changes
+  without explicit approval. Credentials and private-registry access remain
+  external prerequisites; never copy or print secrets to make installation work.
+- Report installation progress and failures without exposing credentials. On
+  network, registry, permission, or install failures, exit nonzero before any
+  dependent build, helper, or product starts. State what failed and how to retry
+  through the runner; do not fall back to an incompatible environment or leave
+  manual dependency installation as the normal recovery path.
+- Keep `help`, `list`, `steps`, `inspect`, source inspection, and cleanup
+  previews free of dependency installation, downloads, and build side effects.
 
 ### 6. Make scenarios declarative
 
@@ -313,8 +362,10 @@ stderr, before/after settings, traffic baselines, and generated policy snapshots
 
 - Start shell runners with `set -euo pipefail`.
 - Resolve paths from the runner's own directory.
-- Validate scenario names, required files, runtime paths, dependencies, build
-  outputs, ports, and platform requirements before mutation.
+- Validate scenario names, required files, runtime paths, host prerequisites,
+  ports, and platform requirements before mutation. After confirmation,
+  bootstrap dependencies and validate the resulting environment and build
+  outputs before starting dependent helpers or the product.
 - For servers and proxies, use readiness checks and traps that stop only PIDs
   started by the harness.
 - Never use broad process termination by name.
@@ -352,6 +403,11 @@ The README should normally contain:
 Keep the tester's next action prominent. Put detailed mechanics under
 `explain`, `inspect`, or a short "How it works" section rather than dumping them
 before the run instructions.
+
+Separate host prerequisites and authentication from dependencies installed
+automatically by the runner. Explain first-run downloads, installation locations,
+reuse, and retry behavior. Do not put manual package installation in the quick
+start, scenario actions, or ordinary preconditions when the harness can do it.
 
 Create `SETUP.md` only when privileged or external setup is genuinely
 substantial. Create `TESTING_NOTES.md` only for important sharp edges that would
@@ -441,19 +497,30 @@ privileged or interactive actions:
 - confirm `launch` accepts no scenario or options, defaults to the development
   build, and resolves that build without requiring the caller to change
   directories;
+- exercise `run` and `launch` from a dependency-free harness-owned environment;
+  confirm each installs required source and helper dependencies automatically
+  before building or starting dependent processes, without manual setup;
+- confirm a second compatible invocation reuses dependencies, a missing package
+  or changed lockfile/runtime invalidates reuse, and a failed install cannot
+  leave a reusable success marker;
+- simulate an installation failure and a missing host prerequisite; confirm
+  nonzero exits, actionable diagnostics, and no dependent process starts;
 - exercise the interactive `launch` cancellation path with EOF or an explicit
   cancellation response, and confirm it starts no product or helper process and
-  leaves no per-launch state;
+  performs no installation, download, or build and leaves no per-launch state;
 - inspect at least one multi-step `steps` card and confirm it uses separate
   sections, blank lines, indentation, and a contiguous ordered action list;
 - confirm `steps` and `run` call the same card renderer so their instructions
   cannot drift;
-- confirm read-only commands do not create `.work/` or mutate external state;
+- confirm read-only commands work before dependency preparation and do not
+  create `.work/`, install or download packages, or mutate external state;
+  dependency-dependent verification must instead fail with preparation guidance;
 - exercise automated probes and assertion helpers where possible;
 - check failure paths return nonzero;
 - inspect `clean` to ensure it is a dry run;
 - confirm `clean --run` preserves reusable builds and that the next compatible
-  `run` reuses them without rebuilding;
+  `run` reuses them and their dependency environments without rebuilding or
+  reinstalling;
 - confirm the explicit build-clean command previews and removes only owned
   build artifacts and detached worktrees;
 - run project formatting or linting only when the harness lives in a repository
@@ -481,6 +548,9 @@ Before editing:
    source rendered by both `steps` and `run`.
 8. Replace dense `ACTION` prose with one `ACTION_<n>` field per operator step
    and render those fields as an ordered list.
+9. Replace manual dependency-installation instructions and missing-package-only
+   checks with shared automatic preparation for `run` and `launch`. Preserve
+   genuine host prerequisites, authentication requirements, and approval gates.
 
 ## Completion criteria
 
@@ -492,6 +562,9 @@ The task is complete when:
 - the harness files exist in the requested personal testing directory;
 - each scenario has a discriminating failure signature;
 - setup and application state are isolated;
+- `run` and `launch` install required dependencies automatically in owned
+  environments, reuse compatible installations, and stop clearly on setup
+  failures without requiring manual package installation;
 - machine-verifiable outcomes are asserted;
 - remaining manual checks are precise and unavoidable;
 - every run card uses separate readable sections and ordered action steps;
