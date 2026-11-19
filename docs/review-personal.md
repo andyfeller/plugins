@@ -16,6 +16,8 @@ Or:
 
 This skill requires explicit invocation rather than automatic selection from an ordinary conversation. Its [skill instructions](../plugins/review-personal/skills/review-personal/SKILL.md) define scope selection and the pinned model families. The environment needs access to the reviewer models and subagents; unavailable families or model substitutions must be reported. Three reviews consume more time and credits than one review.
 
+For a pull request, the skill captures the base and head commit IDs and checks the merge base before launching reviewers. A clean checkout reviews the captured GitHub PR head even when the local checkout is behind. Local-review scopes preserve staged, unstaged, and untracked changes separately, and reviewers read source from that captured snapshot rather than a moving worktree. The capture requires Git, GitHub CLI, Python 3, access to the PR, and the exact commits in the local repository; it stops rather than guessing when a snapshot cannot be verified.
+
 ## What an actionable finding looks like
 
 The following is a fictional report excerpt demonstrating the format. No reviewers were run, and it is not a finding about this repository.
@@ -55,7 +57,7 @@ A rejected edit could still destroy preferences that worked before the edit.
 | Output | Why it is useful |
 | --- | --- |
 | Complete findings in the CLI | Understand the problem, evidence, impact, and recommendation without opening another file. |
-| Durable `report.md` and captured `review.diff` | Resume the review against the exact scope the reviewers saw. |
+| Durable `report.md`, `review.diff`, and snapshot manifest | Resume the review against the exact scope and commit IDs the reviewers saw. |
 | Stable finding IDs and reporting-model attribution | Discuss `F1` without losing track of which reviewers raised it. |
 | Coverage and limitations | Know what was excluded, what was tested, and what remains an inference. |
 | Visual brief when warranted | Explain mechanisms worth drawing; small or documentation-only reviews may skip the brief. |

@@ -8,13 +8,14 @@ set -euo pipefail
 
 usage() {
     cat <<'USAGE'
-Usage: stage-pr-comment.sh --pr <number> [--body <file>] [--kind png|svg]
+Usage: stage-pr-comment.sh --pr <number> [--repo <host/owner/repo>] [--body <file>] [--kind png|svg]
 
 Validates a staged review comment and prints the `gh pr comment` command that
 would post it. This script never contacts GitHub and never posts.
 
 Flags:
   --pr <number>   Pull request number to target. Required.
+  --repo <repo>   Base repository, as OWNER/REPO or HOST/OWNER/REPO.
   --body <file>   Markdown body. Default: ./pr-comment.md
   --kind png|svg  Which exported figure format to attach. Default: png
   -h, --help      Show this help.
@@ -28,12 +29,14 @@ USAGE
 }
 
 PR=""
+REPO=""
 BODY="./pr-comment.md"
 KIND="png"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --pr) PR="${2:-}"; shift 2 ;;
+        --repo) REPO="${2:-}"; shift 2 ;;
         --body) BODY="${2:-}"; shift 2 ;;
         --kind) KIND="${2:-}"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
@@ -42,6 +45,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ -n "$PR" ]] || { echo "error: --pr is required" >&2; usage >&2; exit 2; }
+[[ "$PR" =~ ^[1-9][0-9]*$ ]] || { echo "error: --pr must be a positive number" >&2; exit 2; }
 [[ -f "$BODY" ]] || { echo "error: body file not found: $BODY" >&2; exit 1; }
 [[ "$KIND" == "png" || "$KIND" == "svg" ]] || { echo "error: --kind must be png or svg" >&2; exit 2; }
 
@@ -94,6 +98,9 @@ shquote() {
 }
 
 printf 'gh pr comment %s \\\n  --body-file %s' "$PR" "$(shquote "$BODY")"
+if [[ -n "$REPO" ]]; then
+    printf ' \\\n  --repo %s' "$(shquote "$REPO")"
+fi
 for ((i = 0; i < ${#ARGS[@]}; i += 2)); do
     printf ' \\\n  %s %s' "${ARGS[i]}" "$(shquote "${ARGS[i + 1]}")"
 done
