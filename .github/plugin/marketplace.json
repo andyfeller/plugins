@@ -24,7 +24,7 @@
     {
       "name": "review-personal",
       "description": "Run an independent three-model review and consolidate evidence-backed findings.",
-      "version": "0.5.1",
+      "version": "0.6.0",
       "source": "./plugins/review-personal"
     }
   ]

@@ -196,8 +196,9 @@ The pipeline:
 2. `pr-comment.md` references them as `![alt](./figures/NN-slug.png)`. `gh`
    rewrites a referenced local path in place, so each image lands where the prose
    puts it; anything attached but unreferenced is appended at the end.
-3. `scripts/stage-pr-comment.sh --pr <number>` validates the references and
-   prints the command. Save it as `attach-command.sh` and leave it unrun.
+3. `scripts/stage-pr-comment.sh --pr <number> --repo <host/owner/repo>` validates
+   the references and prints the command for the verified base repository.
+   Save it as `attach-command.sh` and leave it unrun.
 
 **PNG is the default.** GitHub accepts SVG, and the SVG files are roughly
 twenty times smaller and scale without blurring, but whether GitHub's sanitizer
