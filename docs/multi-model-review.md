@@ -1,4 +1,4 @@
-# Personal review
+# Multi-model review
 
 Get three independent model perspectives on the same change while you do your own review and testing. The plugin combines overlapping findings into one report, preserves disagreements and uncertainty, and leaves approval and publication to you.
 
@@ -6,7 +6,7 @@ Get three independent model perspectives on the same change while you do your ow
 
 ## Try it
 
-After [installing the plugin](../README.md#install), explicitly invoke the `review-personal` skill with a request such as:
+After [installing the plugin](../README.md#install), explicitly invoke the `multi-model-review` skill with a request such as:
 
 > Review my uncommitted changes.
 
@@ -14,7 +14,7 @@ Or:
 
 > Review this branch against the pull request base. Keep code-path inferences separate from reproduced failures.
 
-This skill requires explicit invocation rather than automatic selection from an ordinary conversation. Its [skill instructions](../plugins/review-personal/skills/review-personal/SKILL.md) define scope selection and the pinned model families. The environment needs access to the reviewer models and subagents; unavailable families or model substitutions must be reported. Three reviews consume more time and credits than one review.
+This skill requires explicit invocation rather than automatic selection from an ordinary conversation. Its [skill instructions](../plugins/multi-model-review/skills/multi-model-review/SKILL.md) define scope selection and the pinned model families. The environment needs access to the reviewer models and subagents; unavailable families or model substitutions must be reported. Three reviews consume more time and credits than one review.
 
 For a pull request, the skill captures the base and head commit IDs and checks the merge base before launching reviewers. A clean checkout reviews the captured GitHub PR head even when the local checkout is behind. Local-review scopes preserve staged, unstaged, and untracked changes separately, and reviewers read source from that captured snapshot rather than a moving worktree. The capture requires Git, GitHub CLI, Python 3, access to the PR, and the exact commits in the local repository; it stops rather than guessing when a snapshot cannot be verified.
 

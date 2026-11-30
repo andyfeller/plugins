@@ -16,7 +16,7 @@
     .rule { stroke: #30363d; stroke-width: 1.5; }</style><rect x="0" y="0" width="960" height="660" fill="#0d1117"/>
           <defs><marker id="review-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
           <rect class="background" width="960" height="660"/>
-          <text class="kicker" x="36" y="40">PERSONAL REVIEW / WORKFLOW ILLUSTRATION</text>
+          <text class="kicker" x="36" y="40">MULTI-MODEL REVIEW / WORKFLOW ILLUSTRATION</text>
           <text class="title" x="36" y="84">Three perspectives are not three proofs.</text>
           <path class="edge" d="M220 271 H248 V188 H276" marker-end="url(#review-arrow)"/>
           <path class="edge" d="M248 271 H276" marker-end="url(#review-arrow)"/>

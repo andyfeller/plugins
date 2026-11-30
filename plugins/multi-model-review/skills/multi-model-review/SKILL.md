@@ -1,5 +1,5 @@
 ---
-name: review-personal
+name: multi-model-review
 description: Multi-model pull request review. Dispatches three parallel code-review subagents from different model families to review current changes against structured focus areas, then aggregates and de-duplicates their evidence-backed findings while the user performs their own review and validation.
 user-invocable: true
 disable-model-invocation: true

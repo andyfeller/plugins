@@ -7,7 +7,7 @@ Snapshot checked September 25, 2026 (UTC), on the author's macOS machine. Rechec
 | Tool | Observed installation | Role and evidence |
 | --- | --- | --- |
 | HTML/CSS with inline SVG | Authored directly | Main local explanation format across the September sessions; no diagram service required |
-| `rsvg-convert` | 2.60.0, `/opt/homebrew/bin/rsvg-convert` | SVG rasterization; used by the existing `review-personal` exporter |
+| `rsvg-convert` | 2.60.0, `/opt/homebrew/bin/rsvg-convert` | SVG rasterization; used by the `multi-model-review` exporter |
 | Inkscape | 1.4.3, `/opt/homebrew/bin/inkscape` | Editable SVG and PNG/PDF export; SVG-to-PNG commands recorded in the September 10 architecture session |
 | ImageMagick | 7.1.1-47, `/opt/homebrew/bin/magick` | Image inspection, cropping, resizing, and composition; crops used to inspect architecture overflow |
 | Python / Pillow | Python 3.13.3, Pillow 11.3.0 | Programmatic raster drawing; the September 21 triangle session used `Image`, `ImageDraw`, and `ImageFont` |
@@ -95,16 +95,10 @@ These flags were checked against installed help. A successful renderer exit is o
 
 ## Reuse the existing review exporter carefully
 
-The local helper is:
-
-```text
-~/.copilot/skills/review-personal/scripts/export-figures.py
-```
-
-Read it before using it. When present and compatible with the input:
+The `multi-model-review` skill bundles `scripts/export-figures.py`. Read it before using it. When present and compatible with the input, run it from this repository's root:
 
 ```bash
-python3 "$HOME/.copilot/skills/review-personal/scripts/export-figures.py" brief.html figures/
+python3 plugins/multi-model-review/skills/multi-model-review/scripts/export-figures.py brief.html figures/
 ```
 
 It is a thin wrapper around its own copy of `theme.py`: it checks contrast and hard-coded colors, then resolves the page's figure styles for one theme, adds a namespace and background, rewrites HTML entities, and renders 2x PNGs through `rsvg-convert`. It requires `viewBox` and `aria-label`; use unique, safe `data-figure` values to avoid collisions.

@@ -44,7 +44,7 @@ This is a publishing command, not a validation command. Do not execute it during
 
 Check file existence, nonzero size, current upload limits, supported format, destination permissions, alt text, and exact path matching before uploading. Local help currently advertises up to 50 files per comment command; recheck rather than treating this as permanent.
 
-The existing `review-personal/scripts/stage-pr-comment.sh` prints a command without posting, but is specialized for its layout. Read its output before use. In particular, its inspected `--kind svg` path changes attachment suffixes without rewriting a PNG-referencing body; that does not satisfy exact matching. Do not blindly execute it for alternate formats, and add an explicit repository destination when staging outside the checkout.
+The `multi-model-review` plugin's `stage-pr-comment.sh` prints a command without posting, but is specialized for its layout. Read its output before use. In particular, its inspected `--kind svg` path changes attachment suffixes without rewriting a PNG-referencing body; that does not satisfy exact matching. Do not blindly execute it for alternate formats, and add an explicit repository destination when staging outside the checkout.
 
 ## Review bodies and discussions
 

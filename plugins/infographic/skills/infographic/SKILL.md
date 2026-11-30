@@ -65,7 +65,7 @@ Use [brief.html](templates/brief.html) as an optional starting point for a gener
 
 For a frame-by-frame simulation, start from [simulation.html](templates/simulation.html) and follow **Frame-by-frame simulations** in the design guide. Model the story as data first: name the scenario, list the state the reader must see, and write each frame's state from source code, tests, or observed runs. Where the source states a rule, such as "history never stores the same text twice," write it in a rules file like [simulation.rules.mjs](templates/simulation.rules.mjs) so a wrong frame fails the check. Label the page as an illustrated simulation, not a recording.
 
-For a `review-personal` findings brief, retain that skill's established template and figure conventions instead of restyling it. Its local helpers are documented in the tool reference; they are optional dependencies, not assumed installations on other machines.
+For a `multi-model-review` findings brief, retain that skill's established template and figure conventions instead of restyling it. Its local helpers are documented in the tool reference; they are optional dependencies, not assumed installations on other machines.
 
 Lead with the plain-language behavior. Introduce implementation identifiers only after explaining what they do and why they matter. Use concrete scenarios when scope or lifetime is hard to understand.
 

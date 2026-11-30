@@ -8,7 +8,7 @@ Turn a code change into something you can explain, test, or review. These GitHub
 | --- | --- |
 | [`infographic`](docs/infographic.md) | Explain an architecture, compare behavior, walk through an experience, or step through a race one frame at a time. |
 | [`manual-test-harness`](docs/manual-test-harness.md) | Give someone a safe, repeatable way to exercise a pull request, recognize a regression, and inspect evidence. |
-| [`review-personal`](docs/review-personal.md) | Get three independent model reviews, with overlapping findings combined and uncertainty made explicit. |
+| [`multi-model-review`](docs/multi-model-review.md) | Get three independent model reviews, with overlapping findings combined and uncertainty made explicit. |
 
 ## See what you can make
 
@@ -34,15 +34,15 @@ Create a small test system, not just a checklist: isolated fixtures, a runner, r
 
 [See the harness layout, command reference, and full scenario card →](docs/manual-test-harness.md)
 
-### Get independent perspectives with `review-personal`
+### Get independent perspectives with `multi-model-review`
 
 Run three model reviews against the same captured change while you build, test, and review it yourself. Receive one report with evidence, consequences, recommendations, and clear distinctions between reproduced problems and concerns inferred from code but not reproduced.
 
 ![Review workflow: the same diff goes to three independent model families; evidence is consolidated into one report, while the human retains the approval decision.](docs/examples/figures/review-workflow.png)
 
-> Example request: explicitly invoke the `review-personal` skill with "Review my uncommitted changes."
+> Example request: explicitly invoke the `multi-model-review` skill with "Review my uncommitted changes."
 
-[See an example finding, review deliverables, and requirements →](docs/review-personal.md)
+[See an example finding, review deliverables, and requirements →](docs/multi-model-review.md)
 
 ## Install
 

@@ -20,7 +20,7 @@ Flags:
   --kind png|svg  Which exported figure format to attach. Default: png
   -h, --help      Show this help.
 
-Expects the artifact layout produced by the review-personal skill:
+Expects the artifact layout produced by the multi-model-review skill:
   <dir>/pr-comment.md and <dir>/figures/*.png (and *.svg)
 
 Every image the body references must exist, and every referenced file must be

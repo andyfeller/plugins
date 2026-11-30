@@ -25,7 +25,7 @@ This script relies on that contract:
 
 Exports default to the preferred theme, or light when it is "system".
 
-An identical copy lives in the infographic and review-personal plugins so
+An identical copy lives in the infographic and multi-model-review plugins so
 each installs on its own. Change both together.
 """
 import argparse

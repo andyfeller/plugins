@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Andy Feller's GitHub Copilot CLI plugins",
-    "version": "0.10.0"
+    "version": "0.11.0"
   },
   "plugins": [
     {
       "name": "infographic",
       "description": "Create evidence-backed infographics and frame-by-frame simulations for GitHub discussions, pull requests, and issues.",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "source": "./plugins/infographic"
     },
     {
@@ -22,10 +22,10 @@
       "source": "./plugins/manual-test-harness"
     },
     {
-      "name": "review-personal",
+      "name": "multi-model-review",
       "description": "Run an independent three-model review and consolidate evidence-backed findings.",
-      "version": "0.6.0",
-      "source": "./plugins/review-personal"
+      "version": "0.7.0",
+      "source": "./plugins/multi-model-review"
     }
   ]
 }
