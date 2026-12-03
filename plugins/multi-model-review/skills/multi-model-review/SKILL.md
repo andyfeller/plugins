@@ -16,15 +16,15 @@ The user builds, tests, and reads the code in parallel. The reviewers may run na
 
 ## Models
 
-Launch one `code-review` subagent per model below using the Task tool's `model` override. These pins select one model each from xAI, OpenAI, and Google, without using Anthropic reviewers:
+Launch one `code-review` subagent per model below using the Task tool's `model` and `reasoning_effort` overrides. These pins select the deepest-reasoning model each from xAI, OpenAI, and Google, without using Anthropic reviewers. Code review is as demanding as implementation, so do not trade reviewer depth for lower cost:
 
-| Family | Model id         |
-| ------ | ---------------- |
-| Grok   | `grok-4.7`       |
-| OpenAI | `gpt-6.1-sol`    |
-| Gemini | `gemini-4-argon` |
+| Family | Model id          | Reasoning effort | Fallbacks, in order                |
+| ------ | ----------------- | ---------------- | ---------------------------------- |
+| Grok   | `grok-4.7`        | `high`           | `grok-4.6`                         |
+| OpenAI | `gpt-6.2-astra`   | `high`           | `gpt-6.2-sol`, `gpt-6.1-sol`       |
+| Gemini | `gemini-4-carbon` | `high`           | `gemini-4-neon`, `gemini-4-argon`  |
 
-If a model id is unavailable or disabled in this environment, substitute the newest enabled pickable model from that same family supported by the Task tool's `model` override, and note the exact model id and reason for the substitution in the final report. Do not substitute an Anthropic model or `auto`; either could defeat the selected model mixture. If no supported, enabled model exists in a family, explicitly report the missing review rather than substituting another family. Never silently drop a family — always end with three reviews (or an explicit note about why one is missing).
+Set `reasoning_effort: "high"` on every reviewer, including a fallback. If a model id is unavailable or disabled in this environment, use the first available fallback for that family. If none of the listed models is available, use the most capable enabled pickable model from that same family supported by the Task tool's `model` override; do not prefer a faster or cheaper tier. If a substitute does not support `high`, use its highest supported level below `high`. Note the exact model id, reasoning effort, and reason for any substitution in the final report. Do not substitute an Anthropic model or `auto`; either could defeat the selected model mixture. If no supported, enabled model exists in a family, explicitly report the missing review rather than substituting another family. Never silently drop a family — always end with three reviews (or an explicit note about why one is missing).
 
 Do not inspect, request a model change, or stop based on the model running this skill. A skill cannot change the session's orchestrator model, and blocking for a manual `/model` switch makes the review fail to start. Proceed immediately; the pinned reviewer models above determine review quality.
 
@@ -194,7 +194,7 @@ in your status message so I know what was skipped.
 
 ## Step 2 — Launch three parallel background subagents
 
-Launch all three `code-review` subagents in a **single response** with `mode: "background"` so they run concurrently. Give every subagent the **same** prompt (below), varying only the `model` parameter and the `name` (e.g. `review-grok`, `review-openai`, `review-gemini`).
+Launch all three `code-review` subagents in a **single response** with `mode: "background"` so they run concurrently. Give every subagent the **same** prompt (below), varying only the `model` parameter and the `name` (e.g. `review-grok`, `review-openai`, `review-gemini`). Set `reasoning_effort: "high"` on all three.
 
 Each subagent prompt must include:
 
