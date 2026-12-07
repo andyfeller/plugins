@@ -1,6 +1,6 @@
 # Multi-model review
 
-Get three independent model perspectives on the same change while you do your own review and testing. The plugin combines overlapping findings into one report, preserves disagreements and uncertainty, and leaves approval and publication to you.
+Get an independent assessment of whether a pull request solves its stated problem, followed by three model perspectives on defects, while you do your own review and testing. The plugin combines overlapping findings into one report, preserves disagreements and uncertainty, and leaves approval and publication to you.
 
 ![The same frozen diff is independently reviewed by three model families, then consolidated into an evidence-backed report. The human continues testing and owns approval.](examples/figures/review-workflow.png)
 
@@ -17,6 +17,16 @@ Or:
 This skill requires explicit invocation rather than automatic selection from an ordinary conversation. Its [skill instructions](../plugins/multi-model-review/skills/multi-model-review/SKILL.md) define scope selection and the pinned model families. The environment needs access to the reviewer models and subagents; unavailable families or model substitutions must be reported. Three reviews consume more time and credits than one review.
 
 For a pull request, the skill captures the base and head commit IDs and checks the merge base before launching reviewers. A clean checkout reviews the captured GitHub PR head even when the local checkout is behind. Local-review scopes preserve staged, unstaged, and untracked changes separately, and reviewers read source from that captured snapshot rather than a moving worktree. The capture requires Git, GitHub CLI, Python 3, access to the PR, and the exact commits in the local repository; it stops rather than guessing when a snapshot cannot be verified.
+
+## The report starts with the problem, not the defect count
+
+Each of the three reviewers independently reconstructs the problem and intended outcome from the pull request, any unambiguously linked issue, and directly relevant contracts. They trace the captured production path to assess whether the whole pull request delivers that outcome, not just whether a changed helper looks correct. The orchestrator consolidates their evidence rather than treating the author's claims or reviewer agreement as proof.
+
+The report opens with **Addresses the problem**, **Partially addresses the problem**, **Does not address the problem**, or **Cannot assess**, followed by confidence, evidence quality, and a requirement-by-requirement table. Each requirement is **Met**, **Partially met**, **Not met**, or **Unverified**, with source citations and implementation evidence. Missing context, conflicting requirements, and differences between reviewer verdicts remain visible.
+
+This assessment is separate from defect severity or approval. A pull request can solve its original problem and introduce another defect; it can also have no actionable findings without enough evidence that the problem is solved. Static reasoning is labeled as an inference, and author-reported tests are not presented as independently executed validation.
+
+For uncommitted-only, path-limited, or split reviews, the assessment stays within the reviewed scope and withholds a whole-pull-request conclusion unless the necessary full captured pull request evidence was also reviewed. A missing optional issue does not block assessment when the pull request provides sufficient intent; if no intended problem is available, the report says so.
 
 ## What an actionable finding looks like
 
@@ -56,6 +66,7 @@ A rejected edit could still destroy preferences that worked before the edit.
 
 | Output | Why it is useful |
 | --- | --- |
+| Opening problem-solving assessment | See whether the stated outcome is addressed, what remains unmet or unverified, and how the reviewers reached their verdicts. |
 | Complete findings in the CLI | Understand the problem, evidence, impact, and recommendation without opening another file. |
 | Durable `report.md`, `review.diff`, and snapshot manifest | Resume the review against the exact scope and commit IDs the reviewers saw. |
 | Stable finding IDs and reporting-model attribution | Discuss `F1` without losing track of which reviewers raised it. |
@@ -63,7 +74,7 @@ A rejected edit could still destroy preferences that worked before the edit.
 | Visual brief when warranted | Explain mechanisms worth drawing; small or documentation-only reviews may skip the brief. |
 | Staged comment and figure exports when prepared | Review material locally before choosing whether to publish it. |
 
-Artifacts normally live under `~/Documents/reviews/<repo>-pr<number>-<head-short>/`. Follow-up questions can be routed to the original reviewers while those agents remain available.
+The CLI report, durable report, visual brief, and any staged comment carry the same opening assessment. Artifacts normally live under `~/Documents/reviews/<repo>-pr<number>-<head-short>/`. Follow-up questions can be routed to the original reviewers while those agents remain available.
 
 ## What it does not do
 

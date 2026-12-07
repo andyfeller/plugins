@@ -36,7 +36,7 @@ Create a small test system, not just a checklist: isolated fixtures, a runner, r
 
 ### Get independent perspectives with `multi-model-review`
 
-Run three model reviews against the same captured change while you build, test, and review it yourself. Receive one report with evidence, consequences, recommendations, and clear distinctions between reproduced problems and concerns inferred from code but not reproduced.
+Run three model reviews against the same captured change while you build, test, and review it yourself. The report starts by assessing whether the pull request solves its stated problem and any linked issue, then explains defects with evidence, consequences, recommendations, and clear distinctions between reproduced problems and concerns inferred from code but not reproduced.
 
 ![Review workflow: the same diff goes to three independent model families; evidence is consolidated into one report, while the human retains the approval decision.](docs/examples/figures/review-workflow.png)
 

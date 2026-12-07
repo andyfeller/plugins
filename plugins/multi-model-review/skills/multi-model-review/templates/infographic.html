@@ -191,6 +191,22 @@
   {{VERIFIED_SENTENCE}}
 </div>
 
+<!-- Required even when the assessment is uncertain; derive from report.md, not the finding count. -->
+<section aria-labelledby="problem-solving-assessment">
+  <h2 id="problem-solving-assessment">Does this change solve the stated problem?</h2>
+  <p><b>{{PROBLEM_SOLVING_VERDICT}}</b> &middot; {{ASSESSMENT_CONFIDENCE}} confidence &middot; {{ASSESSMENT_EVIDENCE_STATUS}}</p>
+  <p><b>Assessment scope:</b> {{ASSESSMENT_SCOPE}}</p>
+  <p><b>Problem and intended outcome:</b> {{PROBLEM_AND_INTENDED_OUTCOME}}</p>
+  <table>
+    <tr><th>Requirement</th><th>Source</th><th>Status</th><th>Evidence / gap</th></tr>
+    <!-- Repeat this row for each requirement, preserving the canonical status and evidence. -->
+    <tr><td>{{REQUIREMENT}}</td><td>{{REQUIREMENT_SOURCE}}</td><td>{{REQUIREMENT_STATUS}}</td><td>{{REQUIREMENT_EVIDENCE}}</td></tr>
+  </table>
+  <p><b>Conclusion:</b> {{ASSESSMENT_CONCLUSION}}</p>
+  <p><b>Reviewer verdicts and disagreements:</b> {{ASSESSMENT_REVIEWER_VERDICTS}}</p>
+  <p><b>Uncertainty and missing evidence:</b> {{ASSESSMENT_LIMITATIONS}}</p>
+</section>
+
 <div class="legend">
   <div class="lg"><b style="color:var(--red)">High</b><span>Authoritative policy or committed state is affected.</span></div>
   <div class="lg"><b style="color:var(--org)">Medium</b><span>Contract breaks or a real defect on a reachable path.</span></div>

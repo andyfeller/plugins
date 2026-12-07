@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Andy Feller's GitHub Copilot CLI plugins",
-    "version": "0.12.0"
+    "version": "0.13.0"
   },
   "plugins": [
     {
@@ -24,7 +24,7 @@
     {
       "name": "multi-model-review",
       "description": "Run an independent three-model review and consolidate evidence-backed findings.",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "source": "./plugins/multi-model-review"
     }
   ]

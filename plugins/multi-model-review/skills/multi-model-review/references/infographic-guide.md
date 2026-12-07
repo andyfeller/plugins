@@ -6,7 +6,9 @@ how to stay honest about evidence.
 
 ## The point
 
-A consolidated review report is a wall of prose. The reader has to hold six
+Start with whether the change solves the stated problem, not a count of defects. Copy the opening problem-solving assessment from the canonical `report.md`: intended outcome, verdict, scope, confidence, evidence status, cited requirements and their statuses, material gaps, and reviewer verdicts or disagreements. Use the template's assessment section before finding cards. Carry the same opening into any staged PR comment. A zero-finding report can still have an unverified or unmet objective; do not convert absence of findings into evidence of success. Keep code-path inference distinct from production-path verification.
+
+A consolidated findings section can become a wall of prose. The reader has to hold six
 mechanisms in working memory at once to decide what to fix first. A diagram per
 finding replaces that memory load with a picture. That is the entire
 justification — if a diagram does not reduce what the reader must hold in their
