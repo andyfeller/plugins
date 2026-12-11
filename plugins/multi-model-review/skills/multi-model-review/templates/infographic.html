@@ -7,9 +7,11 @@
   2. Keep the <style> block byte-identical. It is the stable design system;
      do not restyle per review.
   3. Duplicate the card block once per finding. Delete the unused examples.
-  4. Diagram archetypes and SVG snippets live in
-     ../references/infographic-guide.md — copy-adapt them, do not invent
-     layouts from scratch.
+     Cards do not need a figure; include one only when the visual plan says
+     it explains something prose does not.
+  4. Visual planning and explanation forms live in
+     ../references/infographic-guide.md. Use concrete paths, values, actors,
+     and states. Do not draw generic box chains that repeat the title.
   5. Self-contained by rule: no external CSS, fonts, scripts, or images.
      It must render correctly with no network access. The inline theme
      script is part of the design system.
@@ -215,6 +217,19 @@
 </div>
 
 
+<!-- Optional overview: include at most one when several findings share a
+     system or rule. Prefer a table for a coverage or boundary matrix. Use text
+     labels such as gated, gap, untested, or unverified, not color alone. -->
+<section aria-labelledby="visual-overview">
+  <h2 id="visual-overview">{{OVERVIEW_TITLE}}</h2>
+  <p>{{OVERVIEW_QUESTION_AND_TAKEAWAY}}</p>
+  <table>
+    <tr><th>{{ROW_LABEL}}</th><th>{{STAGE_OR_SOURCE}}</th><th>{{STAGE_OR_SOURCE}}</th><th>{{STAGE_OR_SOURCE}}</th></tr>
+    <tr><td>{{ROW}}</td><td>{{STATUS_AND_FINDING_ID}}</td><td>{{STATUS_AND_FINDING_ID}}</td><td>{{STATUS_AND_FINDING_ID}}</td></tr>
+  </table>
+</section>
+
+
 <!-- ════════ FINDING CARD — duplicate once per finding ════════ -->
 <div class="card {{SEVERITY_CLASS}}">
   <div class="chead">
@@ -235,21 +250,25 @@
 
   <p>{{ONE_PARAGRAPH_MECHANISM}}</p>
 
+  <!-- Optional focused explanation. Use the form chosen in the visual plan:
+       a table for comparisons, decisions, state, or coverage; SVG only when
+       containment, time, or waiting relationships carry meaning. Delete this
+       block when text explains the finding clearly. -->
   <div class="fig">
-    <!-- Copy-adapt an archetype from references/infographic-guide.md.
-         Required on every diagram, because scripts/export-figures.py turns it
+    <!-- Required on every SVG figure, because scripts/export-figures.py turns it
          into a standalone file for `gh pr comment --attach`:
            viewBox="0 0 W H"              sizes the exported file
            role="img"
            aria-label="<sentence>"        becomes the pull-request alt text
            data-figure="NN-short-slug"    becomes the exported filename
          Example open tag:
-         <svg viewBox="0 0 900 260" role="img" data-figure="01-contract-drift"
-              aria-label="Five fields leave the source but only three are declared."> -->
+         <svg viewBox="0 0 900 260" role="img" data-figure="01-nested-trust"
+              aria-label="A trusted parent path admits a nested repository that should need its own trust decision."> -->
     {{SVG_DIAGRAM}}
     <div class="figcap">{{ONE_LINE_CAPTION}}</div>
   </div>
 
+  <!-- Include only when the finding depends on configuration keys read from source. -->
   <h3>Related settings</h3>
   <table>
     <tr><th>Setting key</th><th>{{COL2}}</th><th>{{COL3}}</th><th>{{COL4}}</th></tr>

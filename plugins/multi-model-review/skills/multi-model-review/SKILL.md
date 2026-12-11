@@ -406,7 +406,7 @@ Before delivery, check that the report opens with the independent problem-solvin
 ## Step 6 — Build the visual findings brief
 
 After the consolidated report, always build a self-contained HTML brief that
-diagrams each finding, then open it. Do not ask whether I want one; I do. Build
+explains the findings visually where that helps, then open it. Do not ask whether I want one; I do. Build
 it from the canonical findings record in Step 5, not from the three raw reviews.
 Retain finding IDs and evidence status in the brief and staged comment. Visuals
 help understanding and remain part of the workflow, but the complete CLI report
@@ -417,8 +417,8 @@ Begin both the brief and any staged PR comment with the canonical problem-solvin
 
 Use [templates/infographic.html](templates/infographic.html) for the shell and
 design system, and follow
-[references/infographic-guide.md](references/infographic-guide.md) for diagram
-archetypes, verification rules, and evidence honesty. The guide's rules are not
+[references/infographic-guide.md](references/infographic-guide.md) for visual
+planning, explanation forms, verification rules, and evidence honesty. The guide's rules are not
 optional polish — they are what keeps a good-looking artifact from overstating
 what the review actually established.
 
@@ -429,9 +429,15 @@ color SVG only through the template's figure classes, and run
 every reported problem; do not open a brief with text that is unreadable on
 the fill behind it.
 
+Do not draw one diagram per finding. Use at most one overview visual when
+several findings belong to one system or rule, and focused visuals only for
+findings whose boundary, state change, timing, disagreement, or waiting
+relationship is easier to see than read. Explain everything else with text or
+tables. There is no minimum figure count.
+
 **Skip the brief only when** the report has fewer than three findings, the review
-was docs-only, or no finding has a mechanism worth drawing. In those cases say so
-in one line and offer to build it anyway.
+was docs-only, or no finding has a mechanism or comparison worth visualizing. In
+those cases say so in one line and offer to build it anyway.
 
 ### Output location
 
@@ -447,7 +453,7 @@ survives the session and never dirties a git tree:
   overlay/             frozen local additions and modifications, when applicable
   pr-comment.md        staged pull-request version (see below)
   attach-command.sh    the exact gh command that would post it — never run for me
-  figures/             each diagram exported as a standalone .svg and .png
+  figures/             each SVG figure exported as a standalone .svg and .png
 ```
 
 Use the repository name without its owner (for example `example-service`).
@@ -462,9 +468,12 @@ unique suffix instead of overwriting an earlier snapshot.
 1. **Verify the settings from source.** Every configuration key in a "Related
    settings" table must be read out of the repository during this step. Do not
    copy keys from reviewer prose. See the guide's verification section.
-2. **Choose an archetype per finding** from the guide rather than inventing a
-   layout.
-3. **Make every diagram exportable.** Each `<svg>` must carry a `viewBox` and an
+2. **Plan the visuals before writing HTML.** For each finding, record the
+   question: "What would a reviewer misunderstand, or take longer to see,
+   without this visual?" Choose a form from the guide, or text/table when the
+   answer is "nothing." Use concrete paths, values, actors, and states from the
+   canonical finding. Do not use generic box chains that repeat the title.
+3. **Make every SVG figure exportable.** Each `<svg>` must carry a `viewBox` and an
    `aria-label`; the label becomes the alt text on the pull request, so write it
    as a sentence that explains the finding, not as a caption. Give each one a
    `data-figure="NN-short-slug"` attribute to control the exported filename.

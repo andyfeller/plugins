@@ -1,18 +1,24 @@
 # Visual findings brief — authoring guide
 
 Companion to `templates/infographic.html`. The template owns the look; this file
-owns the judgement: which diagram to draw, what to verify before drawing it, and
+owns the judgement: whether to draw, which explanation form to use, what to verify before drawing it, and
 how to stay honest about evidence.
 
 ## The point
 
 Start with whether the change solves the stated problem, not a count of defects. Copy the opening problem-solving assessment from the canonical `report.md`: intended outcome, verdict, scope, confidence, evidence status, cited requirements and their statuses, material gaps, and reviewer verdicts or disagreements. Use the template's assessment section before finding cards. Carry the same opening into any staged PR comment. A zero-finding report can still have an unverified or unmet objective; do not convert absence of findings into evidence of success. Keep code-path inference distinct from production-path verification.
 
-A consolidated findings section can become a wall of prose. The reader has to hold six
-mechanisms in working memory at once to decide what to fix first. A diagram per
-finding replaces that memory load with a picture. That is the entire
-justification — if a diagram does not reduce what the reader must hold in their
-head, do not draw it.
+A consolidated findings section can become a wall of prose. The reader has to
+hold several mechanisms in working memory to decide what to fix first. A visual
+earns its place only when it makes something easier to see than the prose does:
+where a boundary is crossed, which state became stale, which layers disagree,
+or who is waiting on whom. If a visual does not reduce what the reader must
+hold in their head, do not draw it.
+
+**Do not draw one diagram per finding.** A row of boxes that restates the
+finding title (`grant -> check -> stale -> spawn`) looks like an explanation but
+teaches nothing the heading did not. Visuals that repeat the same shape for
+unrelated findings also hide the differences that matter.
 
 ---
 
@@ -39,76 +45,94 @@ recoverable; a wrong one is not.
 
 ---
 
-## Diagram archetypes
+## Plan the brief before drawing
 
-Five layouts cover almost every finding. Match the finding to an archetype
-rather than inventing a layout. All use a `viewBox`, no external fonts, and the
-`.sl` / `.sd` / `.st` text classes from the template.
+Write a short visual plan from the canonical findings before writing HTML. For
+each finding, answer one question:
 
-### 1. Pipeline drift — "what leaves ≠ what is declared"
+> **What would a reviewer misunderstand, or take longer to see, without this
+> visual?**
 
-For contract drift, schema mismatch, serialization gaps.
+Record the answer, the chosen form below, and why prose alone is weaker. If the
+answer is "nothing", explain the finding in text or put it in a summary table.
 
-Left panel lists fields at the source, with the offending ones in red. A
-narrow middle box names the transform and what it actually touches. The right
-panel is the declared contract, showing the missing fields as a dashed red gap.
-A terminal box states the consequence.
+A good brief usually has this shape:
 
-The insight it delivers: the reader sees the two lists are different lengths.
+1. **The problem-solving assessment**, unchanged from `report.md`.
+2. **At most one overview visual**, when several findings belong to one system
+   or rule. For example, a trust-boundary matrix showing which entry points gate
+   discovery, authorization, publication, and execution. The overview answers
+   "where are the gaps?" before the reader reads individual findings.
+3. **Focused visuals only for the findings with a mechanism that is easier to
+   see**, typically two to four. Prefer the highest-severity and most
+   counterintuitive findings.
+4. **Text and tables for everything else**, including missing tests,
+   documentation gaps, simple error handling, and findings whose explanation is
+   already one sentence.
 
-```
-[ source struct ] → [ transform ] → [ declared contract ] → [ verdict ]
-   5 fields           touches 1          3 fields            REJECTED
-```
+There is no minimum figure count. A brief with one overview matrix and two
+precise examples is better than a dozen interchangeable flowcharts.
 
-### 2. Abort timeline — "committed, then skipped"
+---
 
-For error paths that abandon work after a state change already landed.
+## Explanation forms
 
-A horizontal sequence of committed steps in green, the failing step in red, then
-a downward arrow labelled with the mechanism (`?`, `continue`, early return)
-into a dashed red box listing what never ran. Put the user-visible consequence
-in a parallel box on the left so it reads at the same level as the skipped work.
+Choose a form from the question the reader needs answered. Several of these are
+better as HTML or Markdown tables than SVG; use SVG only when spatial layout,
+time, or containment carries meaning. Use concrete values from the finding,
+such as real paths, settings, sessions, or requests, rather than abstract labels
+like "check" and "result".
 
-The insight it delivers: the failure is *after* the commit, so the system is
-already changed when the abort happens.
+| Reader question | Form | Use it for | Avoid |
+| --- | --- | --- | --- |
+| Where is the protection complete or missing? | **Boundary or coverage matrix** | Entry points × stages (discover, authorize, publish, execute, test) | Reprinting every finding in a cell |
+| Which path is in scope, and where should the rule stop? | **Annotated tree or path map** | Nested repositories, inherited permissions, directory walks, symlinks | A generic path with no boundary marker |
+| What changed between the check and the action? | **Two-actor or swimlane timeline** | Revocation, workspace switches, retries, stale proofs, races | A single row of boxes with no actor or time |
+| Which layers disagree about the same fact? | **"Who believes what" table** | UI versus runtime, cache versus source of truth, client versus server | Vague labels such as "state differs" |
+| What did the user or system have before and after? | **Before/after state table** | Cache publication, dropped settings, overwritten config, partial failure | Before/after columns that differ only in prose |
+| Which input combination produces the wrong result? | **Decision table** | Fail-open/fail-closed policy, absent/false/error, precedence | Combinations not supported by evidence |
+| Which exact line loses the meaning? | **Annotated code excerpt** | A discarded error, missing version, default, or Boolean conversion | A long excerpt the reader must scan |
+| Who holds a lock or waits on whom? | **Lock or wait chart** | Lock ordering, drains, queues, head-of-line blocking | A sequence chart that hides held resources |
+| What leaves the producer, and what does the contract accept? | **Pipeline drift comparison** | Serialization gaps, field loss, generated contracts | Fields that were not read from source |
+| What output is identical even though metadata differs? | **Identical-output comparison** | Side channels, spurious change detection, deduplication | Implying a leak without showing the observer |
 
-### 3. Caller matrix — "who sets the flag"
+### Form notes
 
-For unreachable code, missing parameters, inconsistent call sites.
+- **Boundary or coverage matrix:** rows are public entry points or callers;
+  columns are the stages of the rule. Mark cells as `gated`, `gap`, `untested`,
+  `not applicable`, or `unverified`, and link gaps to finding IDs. Use text in
+  each cell, not color alone.
+- **Annotated tree or path map:** show the real nested structure and the point
+  where the rule should stop. Pair the expected boundary with the actual result,
+  for example `trusted root: /repo`, `nested .git: /repo/vendor/sub`, and
+  `actual: admitted by prefix`.
+- **Two-actor timeline:** give each actor a lane and number events in order.
+  Mark the moment the old state should become invalid and the later action that
+  still uses it. The race window is the interval, not the final box.
+- **"Who believes what" table:** name the authoritative fact in the first column,
+  then what each layer believes and what the user sees.
+- **Before/after state table:** include the event between the states and keep
+  unchanged values when they make the contrast clear.
+- **Decision table:** use only cases supported by the review. Mark a case
+  `unverified` rather than filling a gap with the expected behavior.
+- **Annotated code excerpt:** quote the smallest relevant lines with `file:line`.
+  Put the explanation beside or below the excerpt. Do not imply that a quoted
+  helper proves the production path unless the trace supports it.
+- **Lock or wait chart:** show resources held as spans over time, then show the
+  waiting operation. Name the lock, guard, or queue.
+- **Pipeline drift and identical output:** these remain useful for contract and
+  side-channel findings when the field lists or outputs were read from source.
 
-Stack the callers vertically, green for those that satisfy the condition and red
-for those that do not. One arrow from the failing caller through the gate that
-checks the condition, ending in a dashed "DEAD CODE" or "NEVER RUNS" box.
+### Signs a visual should be removed
 
-Put any *correct* behavior in a separate green panel so the diagram does not
-overclaim. If one side effect is unreachable but another side effect on the same
-path still works, show both. Showing only the failure would misrepresent the
-finding.
-
-### 4. Ordering comparison — "correct above, inverted below"
-
-For race conditions and sequencing guarantees.
-
-Two full-width bands. The top band is the correct ordering in green, ideally
-naming a real function in the same codebase that gets it right. The bottom band
-is the inverted ordering in red, with a dashed "RACE WINDOW" box on the right
-naming what the client might do in that window.
-
-The insight it delivers: the codebase disagrees with itself, so this is an
-inconsistency rather than a design choice.
-
-### 5. Identical output — "same payload, different metadata"
-
-For side channels, spurious change detection, dedup-primitive violations.
-
-Left: the comparison operating on unsanitized data, with the sensitive field
-highlighted. Middle: the resulting metadata change. Right: two output payloads
-side by side that are visibly identical, annotated "byte-identical". A
-full-width strip underneath states what an observer learns.
-
-The insight it delivers: identical boxes next to different revision numbers make
-the leak obvious in a way prose does not.
+- Its boxes repeat the finding title.
+- Its labels are verbs such as "check", "fail", or "publish" with no concrete
+  state or value.
+- Its alt text cannot explain the mechanism in one sentence.
+- It uses the same layout as another figure for a different mechanism.
+- It requires a legend to explain a simple point.
+- It shows only the bad outcome, not the boundary, state, timing, or comparison
+  that causes it.
 
 ---
 
@@ -126,6 +150,8 @@ the pull request, so each one has to satisfy both contexts.
   `viewBox`. A missing `viewBox` is a hard export failure.
 - Add `data-figure="NN-short-slug"` to control the exported filename. Without it
   the exporter slugifies the `aria-label`, which produces long, awkward names.
+- Use tables instead of SVG when the content is a comparison, decision, or
+  coverage matrix. Tables are easier to read, copy, and render in a pull request.
 - Define arrow markers once per SVG with unique ids (`ar1`, `arr1`, …). Duplicate
   ids across sibling SVGs cause the wrong marker to render in some browsers.
 - Text does not wrap in SVG. Break lines manually into separate `<text>`
@@ -208,7 +234,9 @@ preserves an uploaded SVG's internal `<style>` block is not something this skill
 has confirmed. Offer SVG as an option and label it unverified rather than
 quietly choosing it. Images cap at 10 MB.
 
-Everything else translates as before: **Markdown tables** for the settings,
+Everything else translates as before: **Markdown tables** for settings,
+coverage matrices, decision tables, before/after state, and "who believes what"
+comparisons,
 **`<details>` blocks** per finding to keep a long comment scannable, and the same
 severity emoji throughout — 🔴 high, 🟠 medium, 🟡 low, 🟢 fixed.
 
@@ -218,23 +246,23 @@ badges, and any diagram whose meaning depended on colour alone.
 **Fallback when uploading is unavailable.** `--attach` requires write access to
 the target repository and is unsupported on GitHub Enterprise Server. In that
 case use **Mermaid** fenced blocks (` ```mermaid `), which GitHub renders
-natively from Markdown: `flowchart LR` covers archetypes 1 and 3,
-`sequenceDiagram` covers 2 and 4. Mermaid cannot reproduce the brief's layout
+natively from Markdown: `flowchart` covers path maps and pipeline drift,
+and `sequenceDiagram` covers two-actor timelines. Mermaid cannot reproduce the brief's layout
 faithfully, so re-check that each translated diagram still makes the same point.
 
 ---
 
 ## When not to draw
 
-- **Fewer than three findings.** Prose is clearer; offer the brief instead of
-  generating it.
-- **A finding with no mechanism** — a missing test, an undocumented error, a
-  naming concern. Put these in a summary table. A box labelled "no test exists"
-  teaches nothing.
+- **The mechanism fits in one sentence.** Use text.
+- **Fewer than three findings.** Prose and tables are usually clearer; build a
+  brief only when it has a useful overview or a mechanism worth drawing.
+- **A finding with no mechanism**, such as a missing test, undocumented error,
+  or naming concern. Put it in a summary table.
 - **Docs-only reviews.**
-- **The reviewers disagree about whether it is real.** Show the disagreement as
-  text. A diagram asserts the mechanism is understood, which is precisely what is
-  in dispute.
+- **The reviewers disagree about whether the finding is real.** Show the
+  disagreement as text. A diagram asserts the mechanism is understood, which is
+  precisely what is in dispute.
 
-A brief with three strong diagrams and two tables beats one with eight diagrams
-of uneven quality.
+A brief with one useful overview, two precise examples, and clear tables beats
+one with a diagram for every finding.

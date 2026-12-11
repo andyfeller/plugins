@@ -71,7 +71,7 @@ A rejected edit could still destroy preferences that worked before the edit.
 | Durable `report.md`, `review.diff`, and snapshot manifest | Resume the review against the exact scope and commit IDs the reviewers saw. |
 | Stable finding IDs and reporting-model attribution | Discuss `F1` without losing track of which reviewers raised it. |
 | Coverage and limitations | Know what was excluded, what was tested, and what remains an inference. |
-| Visual brief when warranted | Explain mechanisms worth drawing; small or documentation-only reviews may skip the brief. |
+| Visual brief when warranted | See boundaries, timing, disagreements, or state changes that are hard to follow in prose. The brief uses visuals selectively instead of drawing every finding; small or documentation-only reviews may skip it. |
 | Staged comment and figure exports when prepared | Review material locally before choosing whether to publish it. |
 
 The CLI report, durable report, visual brief, and any staged comment carry the same opening assessment. Artifacts normally live under `~/Documents/reviews/<repo>-pr<number>-<head-short>/`. Follow-up questions can be routed to the original reviewers while those agents remain available.
