@@ -338,6 +338,8 @@ Once all three reviews are in, consolidate their problem-solving assessments and
 
 The CLI report, durable Markdown, HTML brief, and staged pull-request comment must derive from this record, not be independently summarized from the raw reviews. Their layouts may differ, but the opening problem-solving verdict, scope, requirement statuses, limitations, finding IDs, conclusions, severity, evidence status, and recommendations must agree. Resolve contradictions before presenting the report.
 
+When a comparison helps explain the review as a whole, put it in `report.md` as a Markdown table under **How the findings relate**, after the problem-solving assessment and before individual finding details. Cite the applicable finding IDs and preserve the evidence status. Put a table that explains just one finding inside that finding's section instead. If a useful table emerges while planning the HTML brief, add it to `report.md` before rendering so it is not available only in the browser.
+
 ### Consolidation rules
 
 - Consolidate the three independent problem-solving assessments before counting findings. Reconcile differences in requirements and production-path evidence, not by majority vote. Preserve each model's verdict and any unresolved disagreement with its reason. Route missing assessments, unsupported positive conclusions, or material contradictions back to the original reviewers before finalizing; the orchestrator must not invent its own code assessment. If evidence remains insufficient, use **Cannot assess** or mark the affected requirement **Unverified**, and state what would resolve it. A known unmet requirement must not disappear merely because other requirements lack evidence. Do not infer success from no findings, accepted trade-offs, passing helper tests, or author-reported validation.
@@ -473,6 +475,8 @@ unique suffix instead of overwriting an earlier snapshot.
    without this visual?" Choose a form from the guide, or text/table when the
    answer is "nothing." Use concrete paths, values, actors, and states from the
    canonical finding. Do not use generic box chains that repeat the title.
+   Render explanation tables from `report.md`, keeping their scope and evidence
+   labels intact.
 3. **Make every SVG figure exportable.** Each `<svg>` must carry a `viewBox` and an
    `aria-label`; the label becomes the alt text on the pull request, so write it
    as a sentence that explains the finding, not as a caption. Give each one a
@@ -493,7 +497,7 @@ unique suffix instead of overwriting an earlier snapshot.
 `gh pr create`, `gh pr edit`, and `gh pr comment`. So the pull-request version
 carries the **same diagrams the brief does**, not a redrawn approximation.
 
-1. **Export the figures.** Run
+1. **Export SVG figures, if present.** Run
    [scripts/export-figures.py](scripts/export-figures.py):
 
     ```bash
@@ -508,11 +512,21 @@ carries the **same diagrams the brief does**, not a redrawn approximation.
    theme (`--theme light|dark`, defaulting to the preferred theme), rewrites
    entities as numeric references, and rasterizes a 2× PNG of each figure.
 
-2. **Write `pr-comment.md` referencing the exported files** as ordinary Markdown
-   images, `![alt](./figures/NN-slug.png)`. `gh` rewrites a referenced local path
-   in place, so the image lands exactly where the prose puts it. Anything
-   attached but never referenced is appended at the end, which is rarely what
-   you want.
+2. **Write `pr-comment.md` from `report.md`.** Keep review-wide context and
+   comparison tables in the main body after the opening assessment. Keep
+   finding-specific tables with their findings. For a formal pull request
+   review, when separately requested, put all material that is not specific to
+   one finding in the **review body**, not in an inline comment. Keep a
+   finding-specific table with its finding, in the inline comment when there is
+   an appropriate line to anchor it, or in the body otherwise. Before handing
+   off either draft, check that every explanation table in `report.md` is
+   present as Markdown in the right place and retains its evidence caveats.
+
+   Reference any exported figures as Markdown images,
+   `![alt](./figures/NN-slug.png)`. `gh` rewrites a referenced local path in
+   place. Anything attached but never referenced is appended at the end.
+   For a brief with only Markdown tables or prose, skip figure export and
+   use a plain body-file command for the staged comment.
 
 3. **Attach PNG by default.** GitHub accepts PNG, JPEG, GIF, WebP, SVG, MP4, MOV,
    and WebM, and the exporter writes both PNG and SVG. Prefer PNG: it is certain
@@ -520,7 +534,7 @@ carries the **same diagrams the brief does**, not a redrawn approximation.
    this skill has confirmed. Offer SVG as the sharper, far smaller option and say
    plainly that it is unverified. Images cap at 10 MB.
 
-4. **Stage the command, do not run it.** Run
+4. **Stage the command, do not run it.** For a comment with figures, run
    [scripts/stage-pr-comment.sh](scripts/stage-pr-comment.sh), which checks that
    every referenced figure exists and fits the size limit, then prints the `gh`
    command:

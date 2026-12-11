@@ -76,6 +76,8 @@ A rejected edit could still destroy preferences that worked before the edit.
 
 The CLI report, durable report, visual brief, and any staged comment carry the same opening assessment. Artifacts normally live under `~/Documents/reviews/<repo>-pr<number>-<head-short>/`. Follow-up questions can be routed to the original reviewers while those agents remain available.
 
+Useful comparison tables live in `report.md`, not just in the visual brief. Review-wide explanations go in the main body of a staged comment or a separately requested formal pull request review. Finding-specific explanations stay with their findings.
+
 ## What it does not do
 
 Three models agreeing is not proof. A reproduced single-model finding can carry more weight than an unverified consensus. The plugin does not replace your build, test pass, or judgment, and it does not automatically approve, merge, or post its staged comment.

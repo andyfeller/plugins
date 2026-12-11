@@ -73,6 +73,8 @@ A good brief usually has this shape:
 There is no minimum figure count. A brief with one overview matrix and two
 precise examples is better than a dozen interchangeable flowcharts.
 
+Keep explanation tables in the canonical `report.md`, not just in HTML. A table about the whole review belongs under **How the findings relate** and travels to the main body of a staged PR comment or formal review. A table about one finding stays with that finding.
+
 ---
 
 ## Explanation forms
