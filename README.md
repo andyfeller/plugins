@@ -73,11 +73,10 @@ plugins/<plugin>/skills/<skill>/SKILL.md
 
 ## Add a plugin
 
-1. Create `plugins/<plugin>/plugin.json`. For skills-only plugins, use the Agent Plugins 1.0 format:
+1. Create `plugins/<plugin>/plugin.json` in the Copilot CLI plugin format:
 
    ```json
    {
-     "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
      "name": "<plugin>",
      "description": "<what the plugin does>",
      "version": "0.1.0",
@@ -86,6 +85,8 @@ plugins/<plugin>/skills/<skill>/SKILL.md
      "license": "MIT"
    }
    ```
+
+   Do not add an Agent Plugins `$schema`. Declaring one makes Copilot CLI validate skills against the portable Agent Skills format, which rejects Copilot-specific frontmatter such as `user-invocable` and `disable-model-invocation`.
 
 2. Add each skill at `plugins/<plugin>/skills/<skill>/SKILL.md`.
 3. Add an entry to the `plugins` array in `.github/plugin/marketplace.json`:

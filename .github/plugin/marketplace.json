@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Andy Feller's GitHub Copilot CLI plugins",
-    "version": "0.14.1"
+    "version": "0.14.2"
   },
   "plugins": [
     {
@@ -18,13 +18,13 @@
     {
       "name": "manual-test-harness",
       "description": "Create safe, isolated manual testing harnesses for pull requests.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "source": "./plugins/manual-test-harness"
     },
     {
       "name": "multi-model-review",
       "description": "Run an independent three-model review and consolidate evidence-backed findings.",
-      "version": "0.10.0",
+      "version": "0.10.1",
       "source": "./plugins/multi-model-review"
     }
   ]
