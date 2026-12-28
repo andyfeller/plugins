@@ -175,7 +175,7 @@
 <header>
   <button type="button" id="theme-toggle" class="theme-toggle">Use dark theme</button>
   <h1>{{SHORT_TITLE}}</h1>
-  <div class="sub">Pull request #{{PR_NUMBER}} &middot; <code>{{REPO}}</code> &middot; three-model review</div>
+  <div class="sub">Pull request #{{PR_NUMBER}} &middot; <code>{{REPO}}</code> &middot; multi-model review</div>
   <div class="meta">
     <span class="chip">head <b>{{HEAD_SHORT}}</b></span>
     <span class="chip">{{FILES_CHANGED}} files</span>
@@ -189,7 +189,7 @@
 <div class="box note">
   <strong>How to read this</strong>
   Every finding below is <em>code-path inference</em> unless marked <span class="b v">verified</span>.
-  Model agreement is corroboration, not proof — three models can repeat the same mistake.
+  Model agreement is corroboration, not proof — several models can repeat the same mistake.
   {{VERIFIED_SENTENCE}}
 </div>
 
@@ -313,7 +313,7 @@
 </ol>
 
 <footer>
-  Generated from the three-model review of PR #{{PR_NUMBER}} at head <code>{{HEAD_SHORT}}</code>,
+  Generated from the multi-model review of PR #{{PR_NUMBER}} at head <code>{{HEAD_SHORT}}</code>,
   diff <code>{{DIFF_SHA_SHORT}}</code>. Reviewers: {{MODEL_LIST}}{{SUBSTITUTION_NOTE}}.
   All findings are code-path inference except those marked <span class="b v">verified</span>.
   {{TEST_EXECUTION_NOTE}} This is review input, not a merge recommendation.

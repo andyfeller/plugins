@@ -8,7 +8,7 @@ Turn a code change into something you can explain, test, or review. These GitHub
 | --- | --- |
 | [`infographic`](docs/infographic.md) | Explain an architecture, compare behavior, walk through an experience, or step through a race one frame at a time. |
 | [`manual-test-harness`](docs/manual-test-harness.md) | Give someone a safe, repeatable way to exercise a pull request, recognize a regression, and inspect evidence. |
-| [`multi-model-review`](docs/multi-model-review.md) | Get three independent model reviews, with overlapping findings combined and uncertainty made explicit. |
+| [`multi-model-review`](docs/multi-model-review.md) | Get independent reviews from multiple models, with overlapping findings combined and uncertainty made explicit. |
 
 ## See what you can make
 
@@ -36,7 +36,7 @@ Create a small test system, not just a checklist: isolated fixtures, a runner, r
 
 ### Get independent perspectives with `multi-model-review`
 
-Run three model reviews against the same captured change while you build, test, and review it yourself. The report starts by assessing whether the pull request solves its stated problem and any linked issue, then explains defects with evidence, consequences, recommendations, and clear distinctions between reproduced problems and concerns inferred from code but not reproduced.
+Run independent model reviews against the same captured change while you build, test, and review it yourself. The report starts by assessing whether the pull request solves its stated problem and any linked issue, then explains defects with evidence, consequences, recommendations, and clear distinctions between reproduced problems and concerns inferred from code but not reproduced.
 
 ![Review workflow: the same diff goes to three independent model families; evidence is consolidated into one report, while the human retains the approval decision.](docs/examples/figures/review-workflow.png)
 

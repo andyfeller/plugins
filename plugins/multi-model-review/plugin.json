@@ -1,7 +1,7 @@
 {
   "name": "multi-model-review",
-  "description": "Run an independent three-model review and consolidate evidence-backed findings.",
-  "version": "0.10.1",
+  "description": "Run independent reviews across multiple models and consolidate evidence-backed findings.",
+  "version": "0.11.0",
   "author": {
     "name": "Andy Feller"
   },

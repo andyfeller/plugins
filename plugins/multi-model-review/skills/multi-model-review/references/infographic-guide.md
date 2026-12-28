@@ -192,7 +192,7 @@ Rules:
   agreement is corroboration, not proof.
 - **Say whether any reviewer executed a test.** Usually none did. State it in the
   footer.
-- **Record model substitutions** in the footer, or state that none occurred.
+- **Record model fallbacks and missing reviewers** in the footer, or state that there were none.
 - **Correct your own earlier errors in the document.** If you told the user
   something during the review that later proved wrong, put the correction in the
   brief rather than letting the polished artifact quietly contradict the
